@@ -551,6 +551,15 @@ function doPost(e) {
       const text = cleanLocationText(originStr).toUpperCase();
       if (!text) return 'UK';
 
+      // 1. Northern Ireland BT postcode -> IRL (All-Ireland Map)
+      if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
+
+      // 2. Great Britain Postcodes (1-2 letters + 1-2 digits + optional inward code like "WR9 9AW", "YO26 7QP", "DE55") -> UK Map
+      // Check BEFORE Eircode so UK postcodes like WR9 9AW or W1 4AA never match Eircodes
+      if (/\b(?:[A-Z]{2}\d{1,2}[A-Z]?|[B-EG-HJ-MO-SUZ]\d{1,2}[A-Z]?)\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
+      if (/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/.test(text)) return 'UK';
+
+      // 3. All-Ireland town/county/port keywords
       const irlKeywords = [
         'DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW',
         'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY',
@@ -567,9 +576,9 @@ function doPost(e) {
       ];
       if (irlKeywords.some(k => text.includes(k))) return 'IRL';
 
-      if (/\b[ACDEFHKNPRTVWXY]\d{2}(?:\s*[0-9ACDEFHKNPRTVWXY]{4})?\b/.test(text)) return 'IRL';
-      if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
-      if (/\b[A-Z]{1,2}\d[A-Z\d]?\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
+      // 4. Irish Eircode pattern (e.g. X91 PX5V, A63 DR68, R32 Y160, D15)
+      if (/\b[ACDEFHKNPRTVWXY]\d{2}\s*[0-9ACDEFHKNPRTVWXY]{4}\b/.test(text)) return 'IRL';
+      if (/\b[ACDFHKNPRTVXY]\d{2}\b/.test(text)) return 'IRL';
 
       return 'UK';
     }
