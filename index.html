@@ -58,11 +58,11 @@
             1. Quick Auto-Fill from Email
           </h2>
           <div class="flex items-center gap-1.5 text-[11px]">
-            <button type="button" onclick="loadSampleNationalSeaways()" class="text-blue-600 hover:text-blue-800 font-medium underline">NSW</button>
+            <button type="button" onclick="loadSampleSeabridgeMulti()" class="text-blue-600 hover:text-blue-800 font-medium underline">Seabridge</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" onclick="loadSampleNationalSeaways()" class="text-slate-600 hover:text-slate-900 font-medium underline">NSW</button>
             <span class="text-slate-300">|</span>
             <button type="button" onclick="loadSampleAceExpress()" class="text-slate-600 hover:text-slate-900 font-medium underline">Ace</button>
-            <span class="text-slate-300">|</span>
-            <button type="button" onclick="loadSampleUniroad()" class="text-slate-600 hover:text-slate-900 font-medium underline">Uniroad</button>
             <span class="text-slate-300">|</span>
             <button type="button" onclick="clearIntake()" class="text-slate-400 hover:text-rose-600">Clear</button>
           </div>
@@ -108,7 +108,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 pb-4 border-b border-slate-100">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Customer *</label>
-            <input type="text" id="fieldCustomer" required placeholder="e.g. National Seaways — Karl Byrne"
+            <input type="text" id="fieldCustomer" required placeholder="e.g. Seabridge — Chris Willoughby"
                    oninput="recheckStagedDuplicates()"
                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
@@ -318,6 +318,14 @@ function doPost(e) {
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0]) === String(payload.id)) {
         sheet.getRange(i + 1, 10).setValue(payload.status);
+        break;
+      }
+    }
+  } else if (payload.action === 'updateRegion') {
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(payload.id)) {
+        sheet.getRange(i + 1, 11).setValue(payload.region);
         break;
       }
     }
@@ -554,8 +562,7 @@ function doPost(e) {
       // 1. Northern Ireland BT postcode -> IRL (All-Ireland Map)
       if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
 
-      // 2. Great Britain Postcodes (1-2 letters + 1-2 digits + optional inward code like "WR9 9AW", "YO26 7QP", "DE55") -> UK Map
-      // Check BEFORE Eircode so UK postcodes like WR9 9AW or W1 4AA never match Eircodes
+      // 2. Great Britain Postcodes (e.g. WR9 9AW, SS17, ME2, YO26 7QP, IP21 4QH, DE55) -> UK Map
       if (/\b(?:[A-Z]{2}\d{1,2}[A-Z]?|[B-EG-HJ-MO-SUZ]\d{1,2}[A-Z]?)\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
       if (/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/.test(text)) return 'UK';
 
@@ -583,13 +590,27 @@ function doPost(e) {
       return 'UK';
     }
 
-    function toggleRegion(id) {
+    async function toggleRegion(id) {
       const idx = loads.findIndex(l => String(l.id) === String(id));
       if (idx === -1) return;
       const current = loads[idx].region || detectOriginRegion(loads[idx].origin);
-      loads[idx].region = current === 'UK' ? 'IRL' : 'UK';
+      const nextReg = current === 'UK' ? 'IRL' : 'UK';
+      loads[idx].region = nextReg;
+      lastBoardSnapshot = JSON.stringify(loads);
       saveLocal();
       renderBoard();
+      showToast(`Switched map region to ${nextReg}`);
+
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'updateRegion', id, region: nextReg })
+          });
+        } catch (err) {}
+      }
     }
 
     function toggleNextWorkingDayFilter() {
@@ -997,7 +1018,6 @@ function doPost(e) {
       return rawDate;
     }
 
-    // Splits an email thread into { latestLines, quotedLines } at the first reply boundary
     function splitReplyThread(text) {
       const lines = text.split(/\r?\n/);
       let splitAt = lines.length;
@@ -1023,14 +1043,14 @@ function doPost(e) {
         .filter(trimmed => {
           if (!trimmed) return true;
           if (/^(many\s+thanks|kind\s+regards|best\s+regards|regards|thanks\s+and\s+regards)[,.!]?$/i.test(trimmed)) return false;
-          if (/^(thomas\s+reid|owen\s+mcloughlin|robbie\s+morris|karl\s+byrne|priscilla\s+quinn|tony\s+cochrane|gavin\s+behan|paula)$/i.test(trimmed)) return false;
+          if (/^(thomas\s+reid|owen\s+mcloughlin|robbie\s+morris|karl\s+byrne|priscilla\s+quinn|tony\s+cochrane|gavin\s+behan|chris\s+willoughby|paula)$/i.test(trimmed)) return false;
           if (/^alexander\s+cleary/i.test(trimmed)) return false;
-          if (/^(customer\s+service|contracts\s+manager|operations\s+manager|transport\s+planner|freight\s+forwarder|business\s+development|sales\s*&\s*forwarding|freight\s+management\s+dept|planning\s*&\s*solution)/i.test(trimmed)) return false;
+          if (/^(general\s+manager|customer\s+service|contracts\s+manager|operations\s+manager|transport\s+planner|freight\s+forwarder|business\s+development|sales\s*&\s*forwarding|freight\s+management\s+dept|planning\s*&\s*solution)/i.test(trimmed)) return false;
           if (/^(perennial\s+freight|seabridge|goggins\s+transport|ace\s+express\s+freight)/i.test(trimmed)) return false;
           if (/^\*?\s*(?:introducing\s+our\s+new\s+website|all\s+loads\s+subject\s+to|week\s+\d+\s+surcharges|all\s+business\s+is\s+transacted|of\s+the\s+iifa|the\s+quotation\s+does\s+not\s+include|company\s+registration\s+no|all\s+goods\s+are\s+carried|these\s+conditions\s+shall|directors;|registered\s+office;|registered:|confidentiality:|disclaimer:|find\s+or\s+check\s+eircode|to\s+view\s+our\s+terms)/i.test(trimmed)) return false;
           if (/^(?:fsc|lss\/ets|dpc)\s+/i.test(trimmed)) return false;
           if (/^(?:phone|landline|mobile|tel|fax|mob|t|m|e|w|head\s+office)[\s:]+(\+?\d|00\d|www\.|[a-z0-9._%+-]+@)/i.test(trimmed)) return false;
-          if (/unit\s+86\/90|baldoyle|rosemount\s+business\s+park|swords\s+road|grand\s+canal|treasury\s+buil|westbank\s+road|belfast,\s*bt|taghmon|cahervoley|blakes\s+cross|lusk/i.test(trimmed)) return false;
+          if (/unit\s+8\b|unit\s+86\/90|baldoyle|rosemount\s+business\s+park|swords\s+road|grand\s+canal|treasury\s+buil|westbank\s+road|belfast,\s*bt|taghmon|cahervoley|blakes\s+cross|lusk|colnbrook/i.test(trimmed)) return false;
           return true;
         });
 
@@ -1071,9 +1091,10 @@ function doPost(e) {
     }
 
     function detectHazFlags(text) {
+      const cleaned = String(text || '').replace(/\bnon[\s-]*haz(?:ardous)?\b/gi, '');
       return {
-        isHaz: /\b(?:haz|hazardous|adr|dangerous\s+goods|dg\s+load)\b/i.test(text),
-        isLtdQty: /\b(?:ltd\s*qty|limited\s+quantit(?:y|ies)|lq\b)\b/i.test(text)
+        isHaz: /\b(?:haz|hazardous|adr|dangerous\s+goods|dg\s+load)\b/i.test(cleaned),
+        isLtdQty: /\b(?:ltd\s*qty|limited\s+quantit(?:y|ies)|lq\b)\b/i.test(cleaned)
       };
     }
 
@@ -1097,7 +1118,6 @@ function doPost(e) {
       return lastLine;
     }
 
-    // Parse a sequence of lines into 1 or more load items
     function extractLoadsFromLines(lines, rawDate, fallbackDest = '', repeatOverrideDate = '') {
       const extractedItems = [];
       let currentDateHeading = '';
@@ -1106,6 +1126,7 @@ function doPost(e) {
       let proseDest = '';
       let proseColDate = '';
       let proseDelDate = '';
+      let proseNotes = '';
 
       let activeAddrBlock = null;
       let exBlockLines = [];
@@ -1123,25 +1144,25 @@ function doPost(e) {
           continue;
         }
 
-        // Inline "Collection Tomorrow Droitwich WR9 9AW" or "Collection Tockwith York YO26 7QP" (National Seaways style)
-        const inlineCollectionLine = line.match(/^collection\s+(?:(tomorrow|today|(?:next|this)?\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\s+)?(.+)$/i);
-        if (inlineCollectionLine && !/^collection\s*:/i.test(line)) {
-          // Flush any previously accumulated single-load prose block before starting a new Collection block
+        // Matches "Collect Stanford le Hope SS17", "Collection Tomorrow Droitwich WR9 9AW", etc.
+        const inlineCollectionLine = line.match(/^collect(?:ion)?\s+(?:(?:from|at|in)\s+)?(?:(tomorrow|today|(?:next|this)?\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\s+)?(.+)$/i);
+        if (inlineCollectionLine && !/^collection\s*:/i.test(line) && !/^these\s+loads/i.test(inlineCollectionLine[2])) {
           if (proseOrigin) {
+            const flags = detectHazFlags(proseOrigin + ' ' + proseDest + ' ' + proseNotes);
             extractedItems.push({
               selected: true,
               origin: proseOrigin,
               destination: proseDest || fallbackDest,
               collectionDate: repeatOverrideDate || proseColDate || currentDateHeading || '',
               deliveryDate: repeatOverrideDate ? '' : (proseDelDate || ''),
-              isHaz: detectHazFlags(proseOrigin + ' ' + proseDest).isHaz,
-              isLtdQty: detectHazFlags(proseOrigin + ' ' + proseDest).isLtdQty,
+              isHaz: flags.isHaz,
+              isLtdQty: flags.isLtdQty,
               region: detectOriginRegion(proseOrigin)
             });
             proseOrigin = '';
             proseDest = '';
-            proseColDate = '';
             proseDelDate = '';
+            proseNotes = '';
           }
 
           if (inlineCollectionLine[1]) {
@@ -1151,8 +1172,8 @@ function doPost(e) {
           continue;
         }
 
-        // Inline "Delivery Thursday 3rd" vs "Delivery Dub 24"
-        const inlineDeliveryLine = line.match(/^delivery\s+(.+)$/i);
+        // Matches "Deliver to Swords", "Delivery Thursday 3rd", "Delivery Dub 24"
+        const inlineDeliveryLine = line.match(/^deliver(?:y|ing)?\s+(?:to\s+)?(.+)$/i);
         if (inlineDeliveryLine && !/^delivery\s*:/i.test(line)) {
           const val = inlineDeliveryLine[1].trim();
           const isDateOnly = /^(?:(?:mon|tue|tues|wed|thu|thurs|fri|sat|sun)[a-z]*\s+)?(?:\d{1,2}(?:st|nd|rd|th)?(?:\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*)?|\d{1,2}[\/\-]\d{1,2}|weds?\s+am\s+\d{1,2}[\/\-]\d{1,2}|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/i.test(val);
@@ -1188,6 +1209,7 @@ function doPost(e) {
           }
         }
 
+        if (/^(?:1st|2nd|3rd|4th|\d+(?:st|nd|rd|th))\s+load\b/i.test(line)) continue;
         if (/^(hi|hello|dear|good\s+(morning|afternoon)|thanks\s+gavin|booking\s+confirmed|ok\s+so\s+we\s+can)\b/i.test(line)) continue;
         if (/^(could\s+you\s+provide|we\s+have\s+these\s+loads|do\s+you\s+have\s+availability|can\s+you\s+(?:please\s+)?(?:advise|quote|revert|arrange)|i\s+have\s+\d+\s+loads)/i.test(line)) continue;
         if (/^(loading\s+from|delivery\s+to|rate)$/i.test(line)) continue;
@@ -1200,18 +1222,6 @@ function doPost(e) {
         const yearRateMatch = line.match(/\b(yearly\s+collection|(?:rate\s+for\s+)?202[6-9])\b/i);
         if (yearRateMatch && !proseColDate) {
           proseColDate = yearRateMatch[1].trim();
-        }
-
-        const standaloneCollectMatch = line.match(/^collect(?:ing|ion)?\s+(?:from|at|in)\s*:?\s*(.+)$/i);
-        if (standaloneCollectMatch) {
-          proseOrigin = cleanLocationText(standaloneCollectMatch[1]);
-          continue;
-        }
-
-        const standaloneDeliverMatch = line.match(/^deliver(?:y|ing)?\s+(?:to|at|in)\s*:?\s*(.+)$/i);
-        if (standaloneDeliverMatch) {
-          proseDest = cleanLocationText(standaloneDeliverMatch[1]);
-          continue;
         }
 
         const inlineSchedMatch = line.match(inlineRouteWithScheduleRegex);
@@ -1259,14 +1269,14 @@ function doPost(e) {
         if (explicitSlashDateMatch && !proseColDate) {
           proseColDate = explicitSlashDateMatch[1];
         } else {
-          const relDateMatch = line.match(/\b((?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|tomorrow)\b/i);
+          const relDateMatch = line.match(/\b((?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i);
           if (relDateMatch && !proseColDate) {
             proseColDate = resolveRelativeDate(relDateMatch[1], rawDate);
           }
         }
 
         const exMatch = line.match(/\b(?:ex|collect(?:ing|ion)?\s+(?:from|in|at)|loading\s+(?:from|in|at)|from)\s+([A-Za-z][A-Za-z0-9\s,.'-]{1,40}?)(?=\s+(?:for|to|deliver|tipping|on|next|this|$)|[.,;]|$)/i);
-        if (exMatch && !/^the\s+following/i.test(exMatch[1]) && !proseOrigin) {
+        if (exMatch && !/^the\s+following|^these\s+loads/i.test(exMatch[1]) && !proseOrigin) {
           proseOrigin = cleanLocationText(exMatch[1]);
         }
 
@@ -1274,6 +1284,8 @@ function doPost(e) {
         if (destMatch && !proseDest) {
           proseDest = cleanLocationText(destMatch[1]);
         }
+
+        proseNotes += ' ' + line;
       }
 
       if (exBlockLines.length > 0) {
@@ -1285,17 +1297,16 @@ function doPost(e) {
         if (blockDest) proseDest = blockDest;
       }
 
-      const globalFlags = detectHazFlags(lines.join(' '));
-
       if (proseOrigin || proseDest) {
+        const flags = detectHazFlags(proseOrigin + ' ' + proseDest + ' ' + proseNotes);
         extractedItems.push({
           selected: true,
           origin: proseOrigin,
           destination: proseDest || fallbackDest,
           collectionDate: repeatOverrideDate || proseColDate || currentDateHeading || '',
           deliveryDate: repeatOverrideDate ? '' : (proseDelDate || ''),
-          isHaz: globalFlags.isHaz,
-          isLtdQty: globalFlags.isLtdQty,
+          isHaz: flags.isHaz,
+          isLtdQty: flags.isLtdQty,
           region: detectOriginRegion(proseOrigin)
         });
       }
@@ -1371,10 +1382,8 @@ function doPost(e) {
         }
       }
 
-      // Split into latest reply vs quoted thread history
       const { latestLines, quotedLines } = splitReplyThread(cleanText);
 
-      // Check quoted thread for a shared destination (e.g., "Delivery Dub 24" when top reply only says "Delivery Thursday 3rd")
       let quotedSharedDest = '';
       for (const ql of quotedLines) {
         const qDel = ql.match(/^delivery\s+(.+)$/i);
@@ -1384,10 +1393,8 @@ function doPost(e) {
         }
       }
 
-      // 1. Parse ONLY the latest message at the top of the thread first
       let extractedItems = extractLoadsFromLines(latestLines, rawDate, quotedSharedDest);
 
-      // 2. If the latest reply has no routes (e.g. "Could you cover another of these Tuesday?"), fall back to the quoted message with the new day override
       if (extractedItems.length === 0 && quotedLines.length > 0) {
         const topSection = latestLines.join(' ');
         const repeatMatch = topSection.match(/\b(?:another\s+of\s+these|same\s+again|repeat\s+(?:this|load)|extra\s+load)\b[^.?\n]*?\b((?:next|this)?\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|tomorrow|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\b/i);
@@ -1558,25 +1565,25 @@ function doPost(e) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Loading From *</label>
-              <input type="text" value="${escapeHtml(item.origin)}" placeholder="e.g. Droitwich WR9 9AW"
+              <input type="text" value="${escapeHtml(item.origin)}" placeholder="e.g. Stanford le Hope SS17"
                      oninput="updateStagedField(${idx}, 'origin', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Delivery To *</label>
-              <input type="text" value="${escapeHtml(item.destination)}" placeholder="e.g. Dub 24"
+              <input type="text" value="${escapeHtml(item.destination)}" placeholder="e.g. Swords"
                      oninput="updateStagedField(${idx}, 'destination', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Collection Date</label>
-              <input type="text" value="${escapeHtml(item.collectionDate)}" placeholder="e.g. Tue 1 Dec 2026"
+              <input type="text" value="${escapeHtml(item.collectionDate)}" placeholder="e.g. Thu 3 Dec 2026"
                      oninput="updateStagedField(${idx}, 'collectionDate', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-blue-900 focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Delivery Date</label>
-              <input type="text" value="${escapeHtml(item.deliveryDate)}" placeholder="e.g. Thursday 3rd"
+              <input type="text" value="${escapeHtml(item.deliveryDate)}" placeholder="e.g. Fri 4 Dec (optional)"
                      oninput="updateStagedField(${idx}, 'deliveryDate', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
@@ -1931,6 +1938,30 @@ function doPost(e) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
+    function loadSampleSeabridgeMulti() {
+      const sample = `From: Chris Willoughby <cwilloughby@seabridge.ie>
+Subject: [Bookings] 2 loads to collect on Thurs 3/12
+Date: Tue, 1 Dec 2026 09:12:18 +0000
+
+Hi Paula/Lee
+Please let me know if you have any options to collect these loads on Thursday:
+
+1st load
+Collect Stanford le Hope SS17
+Deliver to Swords
+Non Haz curtain sider
+
+2nd load
+Collect Rochester ME2
+Deliver to Dublin
+Non Haz curtain sider
+
+Thanks`;
+      document.getElementById('rawEmailInput').value = sample;
+      const dups = parseEmailInput(sample);
+      showToast(dups > 0 ? `Loaded Seabridge 2-load sample (${dups} already on board)` : 'Loaded Seabridge 2-load sample');
+    }
+
     function loadSampleNationalSeaways() {
       const sample = `From: Karl Byrne <kbyrne@nationalseaways.com>
 Subject: Re: [Bookings] 2 x full loads Available
@@ -1974,35 +2005,6 @@ A63 DR68`;
       document.getElementById('rawEmailInput').value = sample;
       const dups = parseEmailInput(sample);
       showToast(dups > 0 ? `Loaded Ace Express sample (${dups} already on board)` : 'Loaded Ace Express sample');
-    }
-
-    function loadSampleUniroad() {
-      const sample = `From: Gavin Behan <gavin@uniroadfreight.com>
-Subject: Re: [Bookings] Ipswich - 30/11 - (Ref: # 1034979)
-Date: Fri, 27 Nov 2026 12:23:25 +0000
-
-Hi all
-
-Could you cover another of these Tuesday?
-
-Thanks
-
-On Wed, 25 Nov 2026 at 13:09, Gavin Behan <gavin@uniroadfreight.com> wrote:
-> Can you arrange a collection of the following on Monday 30/11 pre 16:00 please?
-> Delivery Weds AM 02/12
->
-> Ex. Brisko Metal Resources Limited
->       Sproughton Road Industrial Estate
->       Sproughton Road
->       Ipswich IP1 5AN
->
-> To: Martin Scaffolding Yard
->      Raffeen Ballyfouloo
->      Monkstown
->      Co. Cork.`;
-      document.getElementById('rawEmailInput').value = sample;
-      const dups = parseEmailInput(sample);
-      showToast(dups > 0 ? `Loaded Uniroad reply sample (${dups} already on board)` : 'Loaded Uniroad reply-chain sample');
     }
   </script>
 </body>
