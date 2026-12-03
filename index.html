@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backup Customer Loads — Intake & Board</title>
+  <title>Backup Customer Loads — Hybrid Intake & Live Board</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -20,49 +20,77 @@
 
   <!-- Top Navigation -->
   <header class="bg-slate-900 text-white shadow-md">
-    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4">
+    <div class="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="bg-blue-600 p-2 rounded-xl shadow-xs">
           <i data-lucide="truck" class="w-5 h-5 text-white"></i>
         </div>
         <div>
           <h1 class="text-lg font-bold tracking-tight">Backup Customer Loads</h1>
-          <p class="text-xs text-slate-400">Email Drop & Manual Offer Intake · Google Sheets & UK/IRL Map Sync</p>
+          <p class="text-xs text-slate-400">Phone Shorthand, AI/Email Intake & Live Team Board</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="aiStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Local Parser Mode
+        </span>
         <span id="syncStatusBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           Google Sheet Connected
         </span>
         <button onclick="openSetupModal()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-medium transition">
-          <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
-          Google Sheets Setup
+          <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
+          Sheets & AI Setup
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Layout: Full-Width 4/8 Split -->
-  <main class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 py-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  <main class="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 py-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
-    <!-- Left Column (4 cols): Compact Email Drop + Primary Manual/Verify Form -->
+    <!-- Left Column (4 cols): Phone Quick-Line + Email Drop/Paste + Staged Verification -->
     <section class="xl:col-span-4 space-y-4">
 
-      <!-- 1. Compact Email Drop Strip -->
+      <!-- 1. Speed-Dial Phone & Shorthand Bar -->
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl shadow-xs p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold flex items-center gap-1.5">
+            <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
+            Quick Phone / Shorthand Entry
+          </h2>
+          <span class="text-[11px] text-slate-400">Press Enter</span>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="quickLineInput"
+                 placeholder="e.g. Ace | Rugby + Bham -> Lusk | Thu | Ref 104"
+                 onkeydown="if(event.key==='Enter'){ event.preventDefault(); parseQuickPhoneLine(); }"
+                 class="flex-1 rounded-xl bg-slate-950/70 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-400 outline-none" />
+          <button type="button" onclick="parseQuickPhoneLine()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shrink-0">
+            Fill
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5">
+          Format: <code class="text-slate-300">Customer | From (+ Stop 2) -> To | Date | Ref/Haz</code>
+        </p>
+      </div>
+
+      <!-- 2. Email Drop & Smart/AI Text Extractor -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-4">
         <div class="flex items-center justify-between mb-2.5">
           <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="mail-plus" class="w-4 h-4 text-blue-600"></i>
-            1. Quick Auto-Fill from Email
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-600"></i>
+            Email Drop or Paste Thread
           </h2>
           <div class="flex items-center gap-1.5 text-[11px]">
-            <button type="button" onclick="loadSampleSeabridgeMulti()" class="text-blue-600 hover:text-blue-800 font-medium underline">Seabridge</button>
+            <button type="button" onclick="loadSampleDoubleCol()" class="text-blue-600 hover:text-blue-800 font-medium underline">Double Col</button>
             <span class="text-slate-300">|</span>
-            <button type="button" onclick="loadSampleNationalSeaways()" class="text-slate-600 hover:text-slate-900 font-medium underline">NSW</button>
+            <button type="button" onclick="loadSampleFuzzy()" class="text-slate-600 hover:text-slate-900 font-medium underline">Fuzzy</button>
             <span class="text-slate-300">|</span>
-            <button type="button" onclick="loadSampleAceExpress()" class="text-slate-600 hover:text-slate-900 font-medium underline">Ace</button>
+            <button type="button" onclick="loadSampleSeabridgeMulti()" class="text-slate-600 hover:text-slate-900 font-medium underline">Seabridge</button>
             <span class="text-slate-300">|</span>
             <button type="button" onclick="clearIntake()" class="text-slate-400 hover:text-rose-600">Clear</button>
           </div>
@@ -79,36 +107,34 @@
 
           <div class="flex flex-col gap-1.5">
             <textarea id="rawEmailInput" rows="2"
-                      placeholder="Or paste email text here..."
-                      oninput="triggerTextParse()"
-                      onpaste="setTimeout(triggerTextParse, 10)"
-                      onchange="triggerTextParse()"
+                      placeholder="Paste messy email or call notes..."
+                      onpaste="setTimeout(() => runSmartExtraction(false), 20)"
                       class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"></textarea>
-            <button type="button" onclick="triggerTextParse(true)"
-                    class="w-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 rounded-lg py-1 text-[11px] font-semibold transition">
-              Extract Loads from Text
+            <button type="button" id="extractBtn" onclick="runSmartExtraction(true)"
+                    class="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg py-1.5 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <span id="extractBtnLabel">Extract Loads</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- 2. Manual Entry & Extracted Load Verification Card -->
+      <!-- 3. Manual Entry & Staged Offer Verification Card -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-5">
         <div class="flex items-center justify-between mb-3.5">
           <h2 class="text-base font-semibold text-slate-900 flex items-center gap-2">
             <i data-lucide="clipboard-edit" class="w-4 h-4 text-emerald-600"></i>
-            2. Load Offer Details (Manual / Verify)
+            Verify & Add to Board
           </h2>
           <span id="parseBadge" class="hidden text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full font-medium">
             1 Load
           </span>
         </div>
 
-        <!-- Customer & Offer Date -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 pb-4 border-b border-slate-100">
+        <!-- Customer, Offer Date & Email Subject/Ref -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Customer *</label>
-            <input type="text" id="fieldCustomer" required placeholder="e.g. Seabridge — Chris Willoughby"
+            <input type="text" id="fieldCustomer" required placeholder="e.g. Ace Express Freight — Alexander"
                    oninput="recheckStagedDuplicates()"
                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
@@ -119,7 +145,19 @@
           </div>
         </div>
 
-        <!-- Dynamic Load Offer Cards -->
+        <div class="mb-4 pb-4 border-b border-slate-100">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-600">Email Subject / Ref (for 1-Click Gmail Link)</label>
+            <span id="msgIdCapturedBadge" class="hidden text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              Exact Message-ID Linked
+            </span>
+          </div>
+          <input type="text" id="fieldMailSubject" placeholder="Auto-filled from email subject or enter phone ref..."
+                 class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none" />
+          <input type="hidden" id="fieldMailMsgId" />
+        </div>
+
+        <!-- Staged Load Cards -->
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Load Route & Dates</span>
           <button type="button" onclick="addEmptyStagedLoad()" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800">
@@ -127,7 +165,7 @@
           </button>
         </div>
 
-        <div id="stagedLoadsContainer" class="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
+        <div id="stagedLoadsContainer" class="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
           <!-- Populated dynamically -->
         </div>
 
@@ -141,22 +179,23 @@
     <!-- Right Column (8 cols): Shared Team Load Board -->
     <section class="xl:col-span-8 space-y-5">
 
-      <!-- Next Working Day Map Dispatch Bar -->
+      <!-- Map Dispatch Bar -->
       <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl shadow-xs p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-400/30">
               <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
               Next Working Day: <span id="nextWorkingDayLabel" class="text-white ml-1"></span>
             </span>
+            <span class="text-xs text-slate-400">Tick any row's map box below to include flexible or multi-stop loads</span>
           </div>
-          <p class="text-xs text-slate-300 mt-1.5">Automatically pushes next-working-day collections (skipping weekends) into your live UK or All-Ireland Availability Map.</p>
+          <p class="text-xs text-slate-300 mt-1.5">Pushes checked & next-working-day collections directly into your live UK or All-Ireland Availability Map.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" id="nextDayToggleBtn" onclick="toggleNextWorkingDayFilter()"
                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-            <span>Show Next Working Day Only</span>
+            <span>Show Map-Ready Only</span>
           </button>
 
           <button type="button" onclick="pushAndOpenAvailabilityMap('UK')"
@@ -176,7 +215,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
             <h2 class="text-lg font-semibold text-slate-900">Team Backup Load Board</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Click any column header or use the sort menu to order chronologically or alphabetically</p>
+            <p class="text-xs text-slate-500 mt-0.5">Click <strong>Mail</strong> to jump straight to the email in Gmail, or <strong>Edit</strong> to update a row inline</p>
           </div>
           <div class="flex items-center gap-2.5">
             <button onclick="refreshBoard()" title="Refresh from Google Sheet" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
@@ -191,7 +230,7 @@
         <!-- Filters & Sort Bar -->
         <div class="flex flex-wrap items-center gap-3 mb-5">
           <div class="relative flex-1 min-w-[240px]">
-            <input type="text" id="searchInput" oninput="renderBoard()" placeholder="Search customer, loading from, delivery to, dates..."
+            <input type="text" id="searchInput" oninput="renderBoard()" placeholder="Search customer, loading from, delivery to, email subject, dates..."
                    class="w-full px-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
           <select id="sortSelect" onchange="handleSortSelect(this.value)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
@@ -217,40 +256,41 @@
           <table class="min-w-full divide-y divide-slate-200 text-sm">
             <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider font-semibold select-none">
               <tr>
-                <th onclick="toggleSort('collectionDate')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[24%]">
+                <th class="px-3 py-3.5 text-center w-[4%]" title="Include in Map Push">Map</th>
+                <th onclick="toggleSort('collectionDate')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[21%]">
                   <div class="inline-flex items-center gap-1.5">
                     <span>Collection / Delivery</span>
                     <span id="sortIcon-collectionDate" class="text-blue-600"></span>
                   </div>
                 </th>
-                <th onclick="toggleSort('customer')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[20%]">
+                <th onclick="toggleSort('customer')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[22%]">
                   <div class="inline-flex items-center gap-1.5">
-                    <span>Customer</span>
+                    <span>Customer & Mail Ref</span>
                     <span id="sortIcon-customer" class="text-blue-600"></span>
                   </div>
                   <span onclick="event.stopPropagation(); toggleSort('offerDate')" class="block text-[10px] font-normal lowercase tracking-normal text-slate-400 hover:text-blue-600 mt-0.5">
                     sort by offer date <span id="sortIcon-offerDate"></span>
                   </span>
                 </th>
-                <th onclick="toggleSort('origin')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[19%]">
+                <th onclick="toggleSort('origin')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[17%]">
                   <div class="inline-flex items-center gap-1.5">
                     <span>Loading From</span>
                     <span id="sortIcon-origin" class="text-blue-600"></span>
                   </div>
                 </th>
-                <th onclick="toggleSort('destination')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[19%]">
+                <th onclick="toggleSort('destination')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[15%]">
                   <div class="inline-flex items-center gap-1.5">
                     <span>Delivery To</span>
                     <span id="sortIcon-destination" class="text-blue-600"></span>
                   </div>
                 </th>
-                <th onclick="toggleSort('status')" class="px-4 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[9%]">
+                <th onclick="toggleSort('status')" class="px-3 py-3.5 text-left cursor-pointer hover:bg-slate-100 hover:text-slate-900 transition w-[8%]">
                   <div class="inline-flex items-center gap-1.5">
                     <span>Status</span>
                     <span id="sortIcon-status" class="text-blue-600"></span>
                   </div>
                 </th>
-                <th class="px-4 py-3.5 text-right w-[9%]">Action</th>
+                <th class="px-4 py-3.5 text-right w-[13%]">Action</th>
               </tr>
             </thead>
             <tbody id="loadsTableBody" class="divide-y divide-slate-100 bg-white">
@@ -261,12 +301,12 @@
     </section>
   </main>
 
-  <!-- Google Sheets Setup Modal -->
+  <!-- Google Sheets & Gemini AI Setup Modal -->
   <div id="setupModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
         <h3 class="font-semibold text-base flex items-center gap-2">
-          <span>Google Sheet Web App Connection</span>
+          <span>Google Sheets, Gmail Inbox & Gemini AI Setup</span>
         </h3>
         <button onclick="closeSetupModal()" class="text-slate-400 hover:text-white font-bold">
           ✕
@@ -274,8 +314,36 @@
       </div>
 
       <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-sm text-slate-600">
+        <!-- Delegated Gmail Account Index -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-800">Gmail Account Tab Index (for Delegated Inbox)</label>
+            <p class="text-[11px] text-slate-500">Match the number in your Gmail URL (<code>mail.google.com/mail/u/<strong>1</strong>/</code>) so the <strong>Mail</strong> button opens the right inbox.</p>
+          </div>
+          <select id="gmailUserIndexInput" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800">
+            <option value="0">u/0 (Primary)</option>
+            <option value="1">u/1 (2nd Account / Delegated)</option>
+            <option value="2">u/2 (3rd Account)</option>
+            <option value="3">u/3 (4th Account)</option>
+          </select>
+        </div>
+
+        <!-- Gemini AI Key Section -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-blue-950">Gemini AI Extraction Key (Handles Double Collections, Tables & Fuzzy Dates)</label>
+            <span class="text-[11px] text-blue-700 font-medium">gemini-2.5-flash</span>
+          </div>
+          <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (from Google AI Studio — leave blank for offline parser)"
+                 class="w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 outline-none" />
+          <p class="text-[11px] text-blue-800">
+            Stored only in this browser's <code>localStorage</code>. When set, pasting any chaotic email thread, multi-stop collection, or fuzzy request uses AI to extract structured loads automatically.
+          </p>
+        </div>
+
+        <!-- Google Apps Script Section -->
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
-          <strong>Important:</strong> Make sure your Apps Script Web App deployment has <strong>Who has access</strong> set to <strong>Anyone</strong> so GitHub Pages can read and write rows without a login block. Also ensure your <code>Code.gs</code> matches the 11-column script below:
+          <strong>Google Sheet Sync:</strong> Ensure your Apps Script Web App deployment has <strong>Who has access</strong> set to <strong>Anyone</strong> and uses the 13-column script below (saves Subject & Message-ID for the whole team):
         </div>
 
         <div class="relative">
@@ -297,7 +365,9 @@
     isHaz: r[7] === 'YES' || r[7] === true,
     isLtdQty: r[8] === 'YES' || r[8] === true,
     status: r[9] || 'Available',
-    region: r[10] || ''
+    region: r[10] || '',
+    mailSubject: r[11] || '',
+    mailMsgId: r[12] || ''
   }));
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -305,13 +375,13 @@
 function doPost(e) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['ID', 'Offer Date', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region']);
+    sheet.appendRow(['ID', 'Offer Date', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region', 'Mail Subject', 'Message ID']);
   }
   const payload = JSON.parse(e.postData.contents);
   if (payload.action === 'add') {
     const items = Array.isArray(payload.loads) ? payload.loads : [payload.load];
     items.forEach(l => {
-      sheet.appendRow([l.id, l.offerDate, l.customer, l.origin, l.destination, l.collectionDate, l.deliveryDate, l.isHaz ? 'YES' : '', l.isLtdQty ? 'YES' : '', l.status, l.region || '']);
+      sheet.appendRow([l.id, l.offerDate, l.customer, l.origin, l.destination, l.collectionDate, l.deliveryDate, l.isHaz ? 'YES' : '', l.isLtdQty ? 'YES' : '', l.status, l.region || '', l.mailSubject || '', l.mailMsgId || '']);
     });
   } else if (payload.action === 'updateStatus') {
     const rows = sheet.getDataRange().getValues();
@@ -326,6 +396,19 @@ function doPost(e) {
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0]) === String(payload.id)) {
         sheet.getRange(i + 1, 11).setValue(payload.region);
+        break;
+      }
+    }
+  } else if (payload.action === 'updateLoad') {
+    const rows = sheet.getDataRange().getValues();
+    const l = payload.load;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]) === String(l.id)) {
+        sheet.getRange(i + 1, 2, 1, 12).setValues([[
+          l.offerDate, l.customer, l.origin, l.destination, l.collectionDate, l.deliveryDate,
+          l.isHaz ? 'YES' : '', l.isLtdQty ? 'YES' : '', l.status, l.region || '',
+          l.mailSubject || '', l.mailMsgId || ''
+        ]]);
         break;
       }
     }
@@ -350,7 +433,7 @@ function doPost(e) {
 
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeSetupModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Cancel</button>
-          <button onclick="saveWebhookUrl()" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">Save Connection</button>
+          <button onclick="saveConnections()" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">Save Settings</button>
         </div>
       </div>
     </div>
@@ -364,6 +447,8 @@ function doPost(e) {
   <script>
     const STORAGE_KEY = 'backup_customer_loads_v3';
     const WEBHOOK_KEY = 'backup_loads_sheet_webhook_v3';
+    const GEMINI_KEY_STORAGE = 'backup_loads_gemini_api_key_v1';
+    const GMAIL_IDX_STORAGE = 'backup_loads_gmail_user_idx_v1';
     const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwxkNpkkLEikyTNEqVbXdW0_RWsz6pxwEuNYW-dUZbMzLFl2n-C8jcwWZPPwDOjgE4c/exec';
 
     const FIREBASE_ENDPOINTS = {
@@ -378,10 +463,14 @@ function doPost(e) {
 
     let loads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
+    let geminiApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+    let gmailUserIndex = localStorage.getItem(GMAIL_IDX_STORAGE) || '0';
     let stagedLoads = [];
     let currentSort = { field: 'collectionDate', dir: 'asc' };
-    let filterNextWorkingDayOnly = false;
+    let filterMapReadyOnly = false;
     let lastBoardSnapshot = '';
+    let editingRowId = null;
+    let mapSelectedIds = new Set();
 
     function safeRefreshIcons() {
       try {
@@ -392,9 +481,12 @@ function doPost(e) {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      updateSyncBadge();
+      updateConnectionBadges();
       updateNextWorkingDayHeader();
       document.getElementById('webhookUrlInput').value = webhookUrl;
+      document.getElementById('geminiApiKeyInput').value = geminiApiKey;
+      document.getElementById('gmailUserIndexInput').value = gmailUserIndex;
+      syncDefaultMapSelections();
       clearIntake();
       safeRefreshIcons();
       if (webhookUrl) {
@@ -405,22 +497,209 @@ function doPost(e) {
       }
     });
 
-    function triggerTextParse(notify = false) {
-      const val = document.getElementById('rawEmailInput').value;
-      if (!val || !val.trim()) return;
-      const dupCount = parseEmailInput(val);
-      if (notify) {
-        const count = stagedLoads.filter(l => l.origin || l.destination).length;
-        if (count > 0) {
-          showToast(dupCount > 0 ? `Extracted ${count} load(s) (${dupCount} already on board)` : `Extracted ${count} load(s) from text!`);
-        } else {
-          showToast('No route detected — fill in Load Offer Details below.');
+    function syncDefaultMapSelections() {
+      loads.forEach(l => {
+        if (l.status === 'Available' && isNextWorkingDayLoad(l)) {
+          mapSelectedIds.add(String(l.id));
         }
+      });
+    }
+
+    // --- Open Original Email in Gmail ---
+    function buildGmailSearchUrl(load) {
+      const u = encodeURIComponent(gmailUserIndex || '0');
+      const base = `https://mail.google.com/mail/u/${u}/#search/`;
+
+      // 1. Exact Message-ID match (fastest & 100% unique when dropped from .eml)
+      if (load.mailMsgId && String(load.mailMsgId).trim()) {
+        const cleanId = String(load.mailMsgId).replace(/[<>]/g, '').trim();
+        return base + encodeURIComponent(`rfc822msgid:${cleanId}`);
+      }
+
+      // 2. Subject + Sender fallback (for pasted email text or manual phone refs)
+      const parts = [];
+      if (load.mailSubject && String(load.mailSubject).trim()) {
+        parts.push(`"${String(load.mailSubject).replace(/"/g, '').trim()}"`);
+      }
+      if (load.customer) {
+        const custParts = String(load.customer).split(/\s*[—–-]\s*/);
+        const searchTerm = custParts[custParts.length - 1].trim();
+        if (searchTerm) parts.push(searchTerm);
+      }
+      if (parts.length === 0 && load.origin) {
+        parts.push(cleanLocationText(load.origin).split('+')[0].trim());
+      }
+      return base + encodeURIComponent(parts.join(' '));
+    }
+
+    function openLoadEmail(id) {
+      const load = loads.find(l => String(l.id) === String(id));
+      if (!load) return;
+      const url = buildGmailSearchUrl(load);
+      window.open(url, '_blank');
+    }
+
+    // --- Quick Phone / Shorthand Bar ---
+    function parseQuickPhoneLine() {
+      const input = document.getElementById('quickLineInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const parts = raw.split(/\s*\|\s*/);
+      let cust = '';
+      let routePart = '';
+      let datePart = '';
+      let extraPart = '';
+
+      if (parts.length >= 2) {
+        cust = parts[0].trim();
+        routePart = parts[1].trim();
+        datePart = parts[2] ? parts[2].trim() : '';
+        extraPart = parts.slice(3).join(' ');
+      } else {
+        routePart = raw;
+      }
+
+      const routeMatch = routePart.match(/^(.+?)\s*(?:->|→|–|—|-|\bto\b)\s*(.+)$/i);
+      const orig = routeMatch ? cleanLocationText(routeMatch[1]) : cleanLocationText(routePart);
+      const dest = routeMatch ? cleanLocationText(routeMatch[2]) : '';
+
+      const flags = detectHazFlags(`${datePart} ${extraPart} ${raw}`);
+      const cleanDate = datePart.replace(/\b(?:non[\s-]*haz|haz|adr|lq|ltd\s*qty)\b/gi, '').trim();
+      const refText = extraPart.replace(/\b(?:non[\s-]*haz|haz|adr|lq|ltd\s*qty|2\s*cols?)\b/gi, '').trim();
+
+      if (cust) document.getElementById('fieldCustomer').value = cust;
+      document.getElementById('fieldOfferDate').value = getCurrentFormattedTimestamp();
+      document.getElementById('fieldMailSubject').value = refText ? `Phone Call — ${refText}` : 'Phone Call';
+      document.getElementById('fieldMailMsgId').value = '';
+      document.getElementById('msgIdCapturedBadge').classList.add('hidden');
+
+      stagedLoads = [{
+        selected: true,
+        origin: orig,
+        destination: dest,
+        collectionDate: cleanDate || 'This Week',
+        deliveryDate: '',
+        isHaz: flags.isHaz,
+        isLtdQty: flags.isLtdQty,
+        region: detectOriginRegion(orig),
+        isDuplicate: false
+      }];
+
+      input.value = '';
+      const dups = recheckStagedDuplicates(false);
+      showToast(dups > 0 ? 'Staged phone load (note: matching load already on board)' : 'Staged phone load — verify & click Add!');
+    }
+
+    // --- Smart Extraction (Gemini AI if key configured, otherwise Local Parser) ---
+    async function runSmartExtraction(notify = true) {
+      const raw = document.getElementById('rawEmailInput').value;
+      if (!raw || !raw.trim()) return;
+
+      const dupCountLocal = parseEmailInput(raw);
+
+      if (!geminiApiKey) {
+        if (notify) {
+          const count = stagedLoads.filter(l => l.origin || l.destination).length;
+          showToast(count > 0
+            ? (dupCountLocal > 0 ? `Extracted ${count} load(s) (${dupCountLocal} already on board)` : `Extracted ${count} load(s)!`)
+            : 'No route detected — edit details below.');
+        }
+        return;
+      }
+
+      const btn = document.getElementById('extractBtn');
+      const label = document.getElementById('extractBtnLabel');
+      btn.disabled = true;
+      label.textContent = 'AI Extracting...';
+
+      try {
+        let textForAi = raw;
+        if (/^(Delivered-To:|Received:|Return-Path:|From:|Subject:|MIME-Version:)/im.test(raw)) {
+          const extracted = extractTextFromMime(raw);
+          const { latestLines, quotedLines } = splitReplyThread(extracted.plain || raw);
+          textForAi = [
+            extracted.headers['from'] ? `From: ${extracted.headers['from']}` : '',
+            extracted.headers['x-original-from'] ? `Original-From: ${extracted.headers['x-original-from']}` : '',
+            extracted.headers['subject'] ? `Subject: ${extracted.headers['subject']}` : '',
+            extracted.headers['date'] ? `Date: ${extracted.headers['date']}` : '',
+            '--- LATEST MESSAGE ---',
+            latestLines.join('\n'),
+            quotedLines.length ? '--- QUOTED CONTEXT ---\n' + quotedLines.slice(0, 25).join('\n') : ''
+          ].filter(Boolean).join('\n');
+        }
+
+        const prompt = `You are a UK & Ireland road freight transport planner assistant. Extract all active backup load offers from the message below.
+Rules:
+- Focus on the LATEST message, using quoted context ONLY if the latest message refers back to it (e.g. "another of these Tuesday" or missing destination).
+- If a single load is a double collection / multi-pickup (e.g. "2 Collections: Rugby and Birmingham" delivering to one destination), keep it as ONE load entry with origin formatted as "Rugby CV21 1PB + Birmingham B18 7AD".
+- Ignore email signatures, fuel surcharges, and disclaimers.
+- Preserve natural/fuzzy freight dates like "This Week", "Tomorrow or Thursday", "Thu / Fri", or resolve specific dates cleanly.
+- Return ONLY valid JSON matching this schema:
+{
+  "customer": "Company — Contact Name",
+  "loads": [
+    {
+      "origin": "Loading town/postcode (or Stop 1 + Stop 2 for double collections)",
+      "destination": "Delivery town/postcode",
+      "collectionDate": "Date or window",
+      "deliveryDate": "Delivery date or empty string",
+      "isHaz": false,
+      "isLtdQty": false
+    }
+  ]
+}
+
+Message:
+${textForAi.slice(0, 6000)}`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+          })
+        });
+
+        if (!response.ok) throw new Error(`API ${response.status}`);
+        const result = await response.json();
+        const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(jsonText);
+
+        if (parsed.customer && !document.getElementById('fieldCustomer').value.trim()) {
+          document.getElementById('fieldCustomer').value = parsed.customer;
+        }
+
+        if (Array.isArray(parsed.loads) && parsed.loads.length > 0) {
+          stagedLoads = parsed.loads.map(l => {
+            const orig = cleanLocationText(l.origin || '');
+            return {
+              selected: true,
+              origin: orig,
+              destination: cleanLocationText(l.destination || ''),
+              collectionDate: String(l.collectionDate || '').trim(),
+              deliveryDate: String(l.deliveryDate || '').trim(),
+              isHaz: Boolean(l.isHaz),
+              isLtdQty: Boolean(l.isLtdQty),
+              region: detectOriginRegion(orig),
+              isDuplicate: false
+            };
+          });
+          const dups = recheckStagedDuplicates(true);
+          showToast(dups > 0 ? `AI extracted ${stagedLoads.length} load(s) (${dups} already on board)` : `AI extracted ${stagedLoads.length} load(s)!`);
+        }
+      } catch (err) {
+        console.warn('Gemini fallback to local parser:', err);
+        if (notify) showToast('Used local parser (check AI key if needed)');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Extract Loads';
       }
     }
 
     async function silentSync() {
-      if (!webhookUrl) return;
+      if (!webhookUrl || editingRowId) return;
       try {
         const res = await fetch(`${webhookUrl}?t=${Date.now()}`);
         const data = await res.json();
@@ -430,6 +709,7 @@ function doPost(e) {
           if (snap !== lastBoardSnapshot) {
             lastBoardSnapshot = snap;
             loads = incoming;
+            syncDefaultMapSelections();
             saveLocal();
             renderBoard();
             recheckStagedDuplicates();
@@ -523,6 +803,10 @@ function doPost(e) {
       return str;
     }
 
+    function isFlexibleDateWindow(dateStr) {
+      return /this\s+week|next\s+week|thu\s*\/\s*fri|thurs|or\s+(?:mon|tue|wed|thu|fri)|early\s+next|open|tbc|asap|flex/i.test(String(dateStr || ''));
+    }
+
     function getNextWorkingDay(refDate = new Date()) {
       const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
       const day = d.getDay();
@@ -559,14 +843,10 @@ function doPost(e) {
       const text = cleanLocationText(originStr).toUpperCase();
       if (!text) return 'UK';
 
-      // 1. Northern Ireland BT postcode -> IRL (All-Ireland Map)
       if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
-
-      // 2. Great Britain Postcodes (e.g. WR9 9AW, SS17, ME2, YO26 7QP, IP21 4QH, DE55) -> UK Map
       if (/\b(?:[A-Z]{2}\d{1,2}[A-Z]?|[B-EG-HJ-MO-SUZ]\d{1,2}[A-Z]?)\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
       if (/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/.test(text)) return 'UK';
 
-      // 3. All-Ireland town/county/port keywords
       const irlKeywords = [
         'DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW',
         'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY',
@@ -583,11 +863,17 @@ function doPost(e) {
       ];
       if (irlKeywords.some(k => text.includes(k))) return 'IRL';
 
-      // 4. Irish Eircode pattern (e.g. X91 PX5V, A63 DR68, R32 Y160, D15)
       if (/\b[ACDEFHKNPRTVWXY]\d{2}\s*[0-9ACDEFHKNPRTVWXY]{4}\b/.test(text)) return 'IRL';
       if (/\b[ACDFHKNPRTVXY]\d{2}\b/.test(text)) return 'IRL';
 
       return 'UK';
+    }
+
+    function toggleMapSelection(id, checked) {
+      const key = String(id);
+      if (checked) mapSelectedIds.add(key);
+      else mapSelectedIds.delete(key);
+      updateNextDayMapCounts();
     }
 
     async function toggleRegion(id) {
@@ -614,35 +900,38 @@ function doPost(e) {
     }
 
     function toggleNextWorkingDayFilter() {
-      filterNextWorkingDayOnly = !filterNextWorkingDayOnly;
+      filterMapReadyOnly = !filterMapReadyOnly;
       const btn = document.getElementById('nextDayToggleBtn');
-      if (filterNextWorkingDayOnly) {
+      if (filterMapReadyOnly) {
         btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-blue-400 bg-blue-600 text-white transition shadow-xs';
-        btn.innerHTML = '<span>Showing Next Working Day</span>';
+        btn.innerHTML = '<span>Showing Map-Ready Only</span>';
       } else {
         btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-600 bg-slate-800 hover:bg-slate-700 text-slate-200 transition';
-        btn.innerHTML = '<span>Show Next Working Day Only</span>';
+        btn.innerHTML = '<span>Show Map-Ready Only</span>';
       }
       renderBoard();
     }
 
+    function getMapReadyLoads(region = null) {
+      return loads.filter(l => {
+        if (l.status !== 'Available') return false;
+        const isChecked = mapSelectedIds.has(String(l.id));
+        if (!isChecked) return false;
+        if (!region) return true;
+        return (l.region || detectOriginRegion(l.origin)) === region;
+      });
+    }
+
     function updateNextDayMapCounts() {
-      const nextDayLoads = loads.filter(l => l.status === 'Available' && isNextWorkingDayLoad(l));
-      const ukCount = nextDayLoads.filter(l => (l.region || detectOriginRegion(l.origin)) === 'UK').length;
-      const irlCount = nextDayLoads.filter(l => (l.region || detectOriginRegion(l.origin)) === 'IRL').length;
-      document.getElementById('ukNextDayCount').textContent = ukCount;
-      document.getElementById('irlNextDayCount').textContent = irlCount;
+      document.getElementById('ukNextDayCount').textContent = getMapReadyLoads('UK').length;
+      document.getElementById('irlNextDayCount').textContent = getMapReadyLoads('IRL').length;
     }
 
     async function pushAndOpenAvailabilityMap(region) {
-      const nextDayLoads = loads.filter(l =>
-        l.status === 'Available' &&
-        isNextWorkingDayLoad(l) &&
-        (l.region || detectOriginRegion(l.origin)) === region
-      );
+      const selectedLoads = getMapReadyLoads(region);
 
-      if (nextDayLoads.length === 0) {
-        showToast(`No available ${region} collections found for the next working day.`);
+      if (selectedLoads.length === 0) {
+        showToast(`No ${region} loads checked for map push. Tick the Map checkbox on a row first.`);
         return;
       }
 
@@ -650,7 +939,7 @@ function doPost(e) {
       const mapLabel = region === 'UK' ? 'UK Availability Map' : 'All-Ireland Board';
 
       try {
-        showToast(`Pushing loads to ${mapLabel}...`);
+        showToast(`Pushing ${selectedLoads.length} load(s) to ${mapLabel}...`);
         const res = await fetch(`${endpoint}?t=${Date.now()}`);
         const boardData = (await res.json()) || {};
         const existingLoadsStr = (boardData.loads || '').trim();
@@ -658,9 +947,12 @@ function doPost(e) {
           ? existingLoadsStr.split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean)
           : [];
 
-        const newEntries = nextDayLoads.map(l => {
-          const loc = cleanLocationText(l.origin);
-          return l.isHaz ? `${loc} Haz` : loc;
+        const newEntries = [];
+        selectedLoads.forEach(l => {
+          const stops = cleanLocationText(l.origin).split(/\s*\+\s*/).filter(Boolean);
+          stops.forEach(stop => {
+            newEntries.push(l.isHaz ? `${stop} Haz` : stop);
+          });
         });
 
         const mergedItems = [...existingItems];
@@ -681,12 +973,80 @@ function doPost(e) {
           })
         });
 
-        showToast(`Pushed ${newEntries.length} load${newEntries.length > 1 ? 's' : ''} to ${mapLabel}!`);
+        showToast(`Pushed ${newEntries.length} stop${newEntries.length > 1 ? 's' : ''} to ${mapLabel}!`);
         window.open(MAP_URLS[region], '_blank');
       } catch (err) {
         console.error(`${region} Firebase push error:`, err);
         showToast(`Opened ${mapLabel} (check Firebase rules if not auto-listed).`);
         window.open(MAP_URLS[region], '_blank');
+      }
+    }
+
+    // --- Inline Row Editing on the Live Board ---
+    function startEditRow(id) {
+      editingRowId = String(id);
+      renderBoard();
+    }
+
+    function cancelEditRow() {
+      editingRowId = null;
+      renderBoard();
+    }
+
+    async function saveEditRow(id) {
+      const idx = loads.findIndex(l => String(l.id) === String(id));
+      if (idx === -1) return;
+
+      const origVal = cleanLocationText(document.getElementById(`edit-origin-${id}`).value);
+      const destVal = cleanLocationText(document.getElementById(`edit-dest-${id}`).value);
+      const custVal = document.getElementById(`edit-customer-${id}`).value.trim();
+      const subjVal = document.getElementById(`edit-mailSubject-${id}`).value.trim();
+      const colVal = document.getElementById(`edit-colDate-${id}`).value.trim() || 'Open / TBC';
+      const delVal = document.getElementById(`edit-delDate-${id}`).value.trim();
+      const hazVal = document.getElementById(`edit-haz-${id}`).checked;
+      const lqVal = document.getElementById(`edit-lq-${id}`).checked;
+      const regVal = document.getElementById(`edit-region-${id}`).value;
+
+      if (!origVal || !destVal || !custVal) {
+        showToast('Customer, Loading From, and Delivery To are required.');
+        return;
+      }
+
+      loads[idx] = {
+        ...loads[idx],
+        customer: custVal,
+        mailSubject: subjVal,
+        origin: origVal,
+        destination: destVal,
+        collectionDate: colVal,
+        deliveryDate: delVal,
+        isHaz: hazVal,
+        isLtdQty: lqVal,
+        region: regVal
+      };
+
+      if (loads[idx].status === 'Available' && isNextWorkingDayLoad(loads[idx])) {
+        mapSelectedIds.add(String(id));
+      }
+
+      editingRowId = null;
+      lastBoardSnapshot = JSON.stringify(loads);
+      saveLocal();
+      renderBoard();
+      recheckStagedDuplicates();
+      showToast('Updated load & synced to Google Sheet!');
+
+      if (webhookUrl) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'updateLoad', load: loads[idx] })
+          });
+        } catch (err) {
+          console.error('Update sync error:', err);
+        }
       }
     }
 
@@ -721,7 +1081,7 @@ function doPost(e) {
     }
 
     function parseFreightDateMs(dateStr, fallbackTimestampStr) {
-      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate/i.test(dateStr)) return null;
+      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate|this\s+week|next\s+week|or|flex/i.test(dateStr)) return null;
 
       const str = String(dateStr).trim();
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -842,12 +1202,7 @@ function doPost(e) {
       reader.onload = ev => {
         const content = ev.target.result;
         document.getElementById('rawEmailInput').value = content;
-        const dupCount = parseEmailInput(content);
-        if (dupCount > 0) {
-          showToast(`Parsed "${file.name}" — ${dupCount} duplicate offer${dupCount > 1 ? 's' : ''} spotted & unchecked!`);
-        } else {
-          showToast(`Parsed "${file.name}"`);
-        }
+        runSmartExtraction(true);
       };
       reader.readAsText(file);
     }
@@ -1062,6 +1417,8 @@ function doPost(e) {
 
     function resolveRelativeDate(phrase, emailDateStr) {
       if (!phrase) return '';
+      if (/this\s+week|next\s+week|or/i.test(phrase)) return phrase;
+
       const base = new Date(emailDateStr);
       if (isNaN(base.getTime())) return phrase;
 
@@ -1132,6 +1489,9 @@ function doPost(e) {
       let exBlockLines = [];
       let toBlockLines = [];
 
+      let inMultiColHeader = false;
+      let multiColStops = [];
+
       const dateHeadingRegex = /^(?:(?:mon|tue|tues|wed|thu|thurs|fri|sat|sun)[a-z]*\s+)?\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*(?:\s+\d{2,4})?$|^\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?$/i;
       const inlineRouteWithScheduleRegex = /^([A-Za-z0-9][A-Za-z0-9\s,.'/-]{1,35}?)\s*(?:\s+(?:–|—|-|->|→|to)\s+|[–—→]|->)\s*([A-Za-z0-9][A-Za-z0-9\s,.'/-]{1,35}?)\s+(collect(?:ing|ion)?\b.+)$/i;
       const routeLineRegex = /^([A-Za-z][A-Za-z0-9\s,.'/-]{1,40}?)\s*(?:\s+(?:–|—|-|->|→|to)\s+|[–—→]|->)\s*([A-Za-z][A-Za-z0-9\s,.'/-]{1,40}?)(?:\s*\(([^)]+)\))?$/i;
@@ -1141,10 +1501,57 @@ function doPost(e) {
 
         if (!line) {
           activeAddrBlock = null;
+          if (inMultiColHeader && multiColStops.length > 0) {
+            proseOrigin = multiColStops.join(' + ');
+            inMultiColHeader = false;
+          }
           continue;
         }
 
-        // Matches "Collect Stanford le Hope SS17", "Collection Tomorrow Droitwich WR9 9AW", etc.
+        if (/^\d+\.$/.test(line)) {
+          if (proseOrigin || proseDest) {
+            const flags = detectHazFlags(proseOrigin + ' ' + proseDest + ' ' + proseNotes);
+            extractedItems.push({
+              selected: true,
+              origin: proseOrigin,
+              destination: proseDest || fallbackDest,
+              collectionDate: repeatOverrideDate || proseColDate || currentDateHeading || '',
+              deliveryDate: repeatOverrideDate ? '' : (proseDelDate || ''),
+              isHaz: flags.isHaz,
+              isLtdQty: flags.isLtdQty,
+              region: detectOriginRegion(proseOrigin)
+            });
+            proseOrigin = '';
+            proseDest = '';
+            proseDelDate = '';
+            proseNotes = '';
+            exBlockLines = [];
+            toBlockLines = [];
+            multiColStops = [];
+          }
+          continue;
+        }
+
+        if (/^(?:2|two|double|multi)\s+collections?\s*:?$/i.test(line)) {
+          inMultiColHeader = true;
+          multiColStops = [];
+          continue;
+        }
+        if (inMultiColHeader) {
+          if (/^(?:collection\s*\/|delivery|collection\s*:|ex[.:])/i.test(line)) {
+            if (multiColStops.length > 0) proseOrigin = multiColStops.join(' + ');
+            inMultiColHeader = false;
+          } else {
+            const stopClean = line.replace(/^and\s+/i, '').replace(/\([^)]*\)/g, '').trim();
+            if (stopClean) multiColStops.push(stopClean);
+            continue;
+          }
+        }
+
+        if (/^(?:collection\s*\/\s*sender|collection\s*post\s*code|delivery\s*\/\s*receiver|load\s*information|ftl|[\d.]+ldm|\d+\s*plts)$/i.test(line)) {
+          continue;
+        }
+
         const inlineCollectionLine = line.match(/^collect(?:ion)?\s+(?:(?:from|at|in)\s+)?(?:(tomorrow|today|(?:next|this)?\s*(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\s+)?(.+)$/i);
         if (inlineCollectionLine && !/^collection\s*:/i.test(line) && !/^these\s+loads/i.test(inlineCollectionLine[2])) {
           if (proseOrigin) {
@@ -1172,7 +1579,6 @@ function doPost(e) {
           continue;
         }
 
-        // Matches "Deliver to Swords", "Delivery Thursday 3rd", "Delivery Dub 24"
         const inlineDeliveryLine = line.match(/^deliver(?:y|ing)?\s+(?:to\s+)?(.+)$/i);
         if (inlineDeliveryLine && !/^delivery\s*:/i.test(line)) {
           const val = inlineDeliveryLine[1].trim();
@@ -1185,14 +1591,12 @@ function doPost(e) {
           continue;
         }
 
-        // Standalone "Collection:" / "Ex." multi-line address block
         if (/^(?:collection\s*:|ex[.:]\s+)/i.test(line)) {
           activeAddrBlock = 'ex';
           const remainder = line.replace(/^(?:collection\s*:|ex[.:]\s+)/i, '').trim();
           exBlockLines = remainder ? [remainder] : [];
           continue;
         }
-        // Standalone "Delivery:" / "To:" multi-line address block
         if (/^(?:delivery\s*:|to\s*:)/i.test(line)) {
           activeAddrBlock = 'to';
           const remainder = line.replace(/^(?:delivery\s*:|to\s*:)/i, '').trim();
@@ -1200,7 +1604,13 @@ function doPost(e) {
           continue;
         }
         if (activeAddrBlock) {
-          if (/^(?:col\s*ref|goods|rate|delivery|collection|collect|please|can\s+you|kind\s+regards)/i.test(line)) {
+          if (/^(?:col\s*ref|goods|rate|delivery|collection|collect|please|can\s+you|kind\s+regards|\d+\.)/i.test(line)) {
+            if (activeAddrBlock === 'ex' && exBlockLines.length > 0 && !proseOrigin) {
+              proseOrigin = extractCleanLocationFromAddressBlock(exBlockLines);
+            }
+            if (activeAddrBlock === 'to' && toBlockLines.length > 0) {
+              proseDest = extractCleanLocationFromAddressBlock(toBlockLines);
+            }
             activeAddrBlock = null;
           } else {
             if (activeAddrBlock === 'ex') exBlockLines.push(line);
@@ -1210,7 +1620,7 @@ function doPost(e) {
         }
 
         if (/^(?:1st|2nd|3rd|4th|\d+(?:st|nd|rd|th))\s+load\b/i.test(line)) continue;
-        if (/^(hi|hello|dear|good\s+(morning|afternoon)|thanks\s+gavin|booking\s+confirmed|ok\s+so\s+we\s+can)\b/i.test(line)) continue;
+        if (/^(hi|hello|dear|good\s+(morning|afternoon)|thanks\s+gavin|booking\s+confirmed|ok\s+so\s+we\s+can|for\s+curtain\s+trailers)\b/i.test(line)) continue;
         if (/^(could\s+you\s+provide|we\s+have\s+these\s+loads|do\s+you\s+have\s+availability|can\s+you\s+(?:please\s+)?(?:advise|quote|revert|arrange)|i\s+have\s+\d+\s+loads)/i.test(line)) continue;
         if (/^(loading\s+from|delivery\s+to|rate)$/i.test(line)) continue;
 
@@ -1265,8 +1675,13 @@ function doPost(e) {
           continue;
         }
 
+        const fuzzyMatch = line.match(/\b((?:tomorrow|today|mon|tue|wed|thu|thurs|fri|sat|sun)[a-z]*\s+or\s+(?:mon|tue|wed|thu|thurs|fri|sat|sun)[a-z]*|this\s+week|next\s+week)\b/i);
+        if (fuzzyMatch && !proseColDate) {
+          proseColDate = fuzzyMatch[1];
+        }
+
         const explicitSlashDateMatch = line.match(/\b(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\b/);
-        if (explicitSlashDateMatch && !proseColDate) {
+        if (explicitSlashDateMatch && (!proseColDate || /next\s+week/i.test(proseColDate))) {
           proseColDate = explicitSlashDateMatch[1];
         } else {
           const relDateMatch = line.match(/\b((?:next|this)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i);
@@ -1288,11 +1703,11 @@ function doPost(e) {
         proseNotes += ' ' + line;
       }
 
-      if (exBlockLines.length > 0) {
+      if (exBlockLines.length > 0 && !proseOrigin) {
         const blockOrig = extractCleanLocationFromAddressBlock(exBlockLines);
         if (blockOrig) proseOrigin = blockOrig;
       }
-      if (toBlockLines.length > 0) {
+      if (toBlockLines.length > 0 && !proseDest) {
         const blockDest = extractCleanLocationFromAddressBlock(toBlockLines);
         if (blockDest) proseDest = blockDest;
       }
@@ -1331,9 +1746,11 @@ function doPost(e) {
         const fromMatch = raw.match(/^(?:From|Sender):\s*(.+)$/im);
         const dateMatch = raw.match(/^(?:Date|Sent):\s*(.+)$/im);
         const subjMatch = raw.match(/^Subject:\s*(.+)$/im);
+        const msgIdMatch = raw.match(/^Message-ID:\s*(.+)$/im);
         if (fromMatch) headers['from'] = fromMatch[1].trim();
         if (dateMatch) headers['date'] = dateMatch[1].trim();
         if (subjMatch) headers['subject'] = subjMatch[1].trim();
+        if (msgIdMatch) headers['message-id'] = msgIdMatch[1].trim();
       }
 
       const customer = resolveCustomerName(headers);
@@ -1343,6 +1760,13 @@ function doPost(e) {
       document.getElementById('fieldOfferDate').value = formatEmailTimestamp(rawDate);
 
       const subject = (headers['subject'] || '').replace(/^(?:Re:|Fwd?:)\s*/i, '').replace(/^\[Bookings\]\s*/i, '').trim();
+      const msgId = (headers['message-id'] || '').replace(/[<>]/g, '').trim();
+
+      document.getElementById('fieldMailSubject').value = subject;
+      document.getElementById('fieldMailMsgId').value = msgId;
+      const msgIdBadge = document.getElementById('msgIdCapturedBadge');
+      if (msgId) msgIdBadge.classList.remove('hidden');
+      else msgIdBadge.classList.add('hidden');
 
       let cleanText = plainBody;
       let htmlRoutes = [];
@@ -1489,6 +1913,13 @@ function doPost(e) {
       else renderStagedLoads();
     }
 
+    function setQuickDateChip(idx, label) {
+      if (stagedLoads[idx]) {
+        stagedLoads[idx].collectionDate = label;
+        renderStagedLoads();
+      }
+    }
+
     function updateStagedField(idx, key, val) {
       if (stagedLoads[idx]) {
         stagedLoads[idx][key] = val;
@@ -1536,6 +1967,7 @@ function doPost(e) {
       if (!container) return;
       container.innerHTML = stagedLoads.map((item, idx) => {
         const reg = item.region || detectOriginRegion(item.origin);
+        const isMultiStop = String(item.origin || '').includes('+');
         const cardStyle = item.isDuplicate
           ? (item.selected ? 'border-amber-400 bg-amber-50/50' : 'border-amber-300 bg-amber-50/30 opacity-75')
           : (item.selected ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-slate-50 opacity-60');
@@ -1551,6 +1983,10 @@ function doPost(e) {
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${reg === 'IRL' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
                 ${reg} Map
               </span>
+              ${isMultiStop ? `
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                  2 Collections
+                </span>` : ''}
               ${item.isDuplicate ? `
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                   Already on Board
@@ -1565,21 +2001,26 @@ function doPost(e) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Loading From *</label>
-              <input type="text" value="${escapeHtml(item.origin)}" placeholder="e.g. Stanford le Hope SS17"
+              <input type="text" value="${escapeHtml(item.origin)}" placeholder="e.g. Rugby + Birmingham"
                      oninput="updateStagedField(${idx}, 'origin', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Delivery To *</label>
-              <input type="text" value="${escapeHtml(item.destination)}" placeholder="e.g. Swords"
+              <input type="text" value="${escapeHtml(item.destination)}" placeholder="e.g. ACE EXPRESS LUSK"
                      oninput="updateStagedField(${idx}, 'destination', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Collection Date</label>
-              <input type="text" value="${escapeHtml(item.collectionDate)}" placeholder="e.g. Thu 3 Dec 2026"
+              <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Collection Date / Window</label>
+              <input type="text" value="${escapeHtml(item.collectionDate)}" placeholder="e.g. Thu 3 Dec or This Week"
                      oninput="updateStagedField(${idx}, 'collectionDate', this.value)"
                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-blue-900 focus:ring-1 focus:ring-blue-500 outline-none" />
+              <div class="flex gap-1 mt-1 flex-wrap">
+                <button type="button" onclick="setQuickDateChip(${idx}, 'This Week')" class="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-medium border border-purple-200">This Week</button>
+                <button type="button" onclick="setQuickDateChip(${idx}, 'Thu / Fri')" class="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-medium border border-purple-200">Thu / Fri</button>
+                <button type="button" onclick="setQuickDateChip(${idx}, 'Next Week')" class="px-1.5 py-0.5 rounded bg-purple-50 hover:bg-purple-100 text-purple-700 text-[10px] font-medium border border-purple-200">Next Week</button>
+              </div>
             </div>
             <div>
               <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Delivery Date</label>
@@ -1613,14 +2054,20 @@ function doPost(e) {
 
     function clearIntake() {
       document.getElementById('rawEmailInput').value = '';
+      document.getElementById('quickLineInput').value = '';
       document.getElementById('fieldCustomer').value = '';
       document.getElementById('fieldOfferDate').value = getCurrentFormattedTimestamp();
+      document.getElementById('fieldMailSubject').value = '';
+      document.getElementById('fieldMailMsgId').value = '';
+      document.getElementById('msgIdCapturedBadge').classList.add('hidden');
       resetStagedLoads();
     }
 
     async function commitStagedLoads() {
       const customer = document.getElementById('fieldCustomer').value.trim();
       const offerDate = document.getElementById('fieldOfferDate').value.trim() || getCurrentFormattedTimestamp();
+      const mailSubject = document.getElementById('fieldMailSubject').value.trim();
+      const mailMsgId = document.getElementById('fieldMailMsgId').value.trim();
 
       if (!customer) {
         showToast('Please enter the Customer first.');
@@ -1636,7 +2083,7 @@ function doPost(e) {
 
       const newRecords = toAdd.map((item, i) => {
         const cleanOrig = cleanLocationText(item.origin);
-        return {
+        const rec = {
           id: `${Date.now()}-${i}`,
           customer,
           offerDate,
@@ -1647,8 +2094,14 @@ function doPost(e) {
           isHaz: Boolean(item.isHaz),
           isLtdQty: Boolean(item.isLtdQty),
           status: 'Available',
-          region: item.region || detectOriginRegion(cleanOrig)
+          region: item.region || detectOriginRegion(cleanOrig),
+          mailSubject,
+          mailMsgId
         };
+        if (isNextWorkingDayLoad(rec)) {
+          mapSelectedIds.add(String(rec.id));
+        }
+        return rec;
       });
 
       loads.unshift(...newRecords);
@@ -1676,6 +2129,11 @@ function doPost(e) {
       const idx = loads.findIndex(l => String(l.id) === String(id));
       if (idx === -1) return;
       loads[idx].status = newStatus;
+      if (newStatus !== 'Available') {
+        mapSelectedIds.delete(String(id));
+      } else if (isNextWorkingDayLoad(loads[idx])) {
+        mapSelectedIds.add(String(id));
+      }
       lastBoardSnapshot = JSON.stringify(loads);
       saveLocal();
       renderBoard();
@@ -1698,6 +2156,7 @@ function doPost(e) {
 
     async function deleteLoad(id) {
       loads = loads.filter(l => String(l.id) !== String(id));
+      mapSelectedIds.delete(String(id));
       lastBoardSnapshot = JSON.stringify(loads);
       saveLocal();
       renderBoard();
@@ -1729,6 +2188,7 @@ function doPost(e) {
         const data = await res.json();
         if (Array.isArray(data)) {
           loads = data.reverse();
+          syncDefaultMapSelections();
           lastBoardSnapshot = JSON.stringify(loads);
           saveLocal();
           renderBoard();
@@ -1765,27 +2225,28 @@ function doPost(e) {
       const filtered = loads
         .filter(l => {
           const matchesStatus = statusFilter === 'ALL' || l.status === statusFilter;
-          const matchesNextDay = !filterNextWorkingDayOnly || isNextWorkingDayLoad(l);
+          const matchesMapReady = !filterMapReadyOnly || mapSelectedIds.has(String(l.id));
           const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
           const delStr = formatCleanDateDisplay(l.deliveryDate || '');
-          const text = `${l.customer} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
-          return matchesStatus && matchesNextDay && text.includes(query);
+          const text = `${l.customer} ${l.mailSubject || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
+          return matchesStatus && matchesMapReady && text.includes(query);
         })
         .sort(compareLoads);
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="px-6 py-12 text-center text-slate-400 text-sm">
-              ${filterNextWorkingDayOnly
-                ? 'No loads found for the next working day. Click "Showing Next Working Day" above to view all dates.'
-                : 'No backup loads match your filter. Add an offer manually or drop an email on the left.'}
+            <td colspan="7" class="px-6 py-12 text-center text-slate-400 text-sm">
+              ${filterMapReadyOnly
+                ? 'No map-checked loads found. Click "Showing Map-Ready Only" above to view all loads.'
+                : 'No backup loads match your filter. Use the Quick Phone bar or drop an email on the left.'}
             </td>
           </tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(l => {
+        const isEditing = String(l.id) === String(editingRowId);
         const badgeStyles = {
           'Available': 'bg-emerald-50 text-emerald-700 border-emerald-200',
           'Claimed': 'bg-blue-50 text-blue-700 border-blue-200',
@@ -1799,6 +2260,58 @@ function doPost(e) {
         const cleanDest = cleanLocationText(l.destination);
         const reg = l.region || detectOriginRegion(cleanOrig);
         const isNwd = isNextWorkingDayLoad(l);
+        const isFlex = !isNwd && isFlexibleDateWindow(colDate);
+        const isMultiStop = cleanOrig.includes('+');
+        const isMapChecked = mapSelectedIds.has(String(l.id));
+        const hasMailRef = Boolean(l.mailMsgId || l.mailSubject || l.customer);
+
+        if (isEditing) {
+          return `
+            <tr class="bg-blue-50/70">
+              <td class="px-3 py-3 text-center align-top">
+                <input type="checkbox" ${isMapChecked ? 'checked' : ''} onchange="toggleMapSelection('${l.id}', this.checked)" class="rounded text-blue-600" />
+              </td>
+              <td class="px-4 py-3 align-top space-y-1.5">
+                <input type="text" id="edit-colDate-${l.id}" value="${escapeHtml(colDate)}" placeholder="Collection Date"
+                       class="w-full rounded border border-blue-300 bg-white px-2 py-1 text-xs font-semibold" />
+                <input type="text" id="edit-delDate-${l.id}" value="${escapeHtml(delDate)}" placeholder="Delivery Date"
+                       class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+                <div class="flex items-center gap-3 pt-1">
+                  <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
+                    <input type="checkbox" id="edit-haz-${l.id}" ${l.isHaz ? 'checked' : ''} /> HAZ
+                  </label>
+                  <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700">
+                    <input type="checkbox" id="edit-lq-${l.id}" ${l.isLtdQty ? 'checked' : ''} /> LQ
+                  </label>
+                </div>
+              </td>
+              <td class="px-4 py-3 align-top space-y-1.5">
+                <input type="text" id="edit-customer-${l.id}" value="${escapeHtml(l.customer)}"
+                       class="w-full rounded border border-blue-300 bg-white px-2 py-1 text-xs font-medium" />
+                <input type="text" id="edit-mailSubject-${l.id}" value="${escapeHtml(l.mailSubject || '')}" placeholder="Email Subject / Ref"
+                       class="w-full rounded border border-slate-300 bg-white px-2 py-1 text-[11px]" />
+              </td>
+              <td class="px-4 py-3 align-top space-y-1.5">
+                <input type="text" id="edit-origin-${l.id}" value="${escapeHtml(cleanOrig)}"
+                       class="w-full rounded border border-blue-300 bg-white px-2 py-1 text-xs font-medium" />
+                <select id="edit-region-${l.id}" class="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold">
+                  <option value="UK" ${reg === 'UK' ? 'selected' : ''}>UK Map</option>
+                  <option value="IRL" ${reg === 'IRL' ? 'selected' : ''}>IRL Map</option>
+                </select>
+              </td>
+              <td class="px-4 py-3 align-top">
+                <input type="text" id="edit-dest-${l.id}" value="${escapeHtml(cleanDest)}"
+                       class="w-full rounded border border-blue-300 bg-white px-2 py-1 text-xs font-medium" />
+              </td>
+              <td class="px-3 py-3 align-top">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${badgeStyles}">${escapeHtml(l.status)}</span>
+              </td>
+              <td class="px-4 py-3 align-top text-right whitespace-nowrap space-x-1">
+                <button onclick="saveEditRow('${l.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold">Save</button>
+                <button onclick="cancelEditRow()" class="px-2 py-1 border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 rounded-lg text-xs">Cancel</button>
+              </td>
+            </tr>`;
+        }
 
         const rowSig = getLoadSignature(l.customer, l.origin, l.destination, l.collectionDate || l.requestedDate, l.offerDate || l.emailTimestamp);
         const isDupOnBoard = l.status !== 'Expired' && rowSig && (sigCounts[rowSig] || 0) > 1;
@@ -1809,10 +2322,17 @@ function doPost(e) {
 
         return `
           <tr class="hover:bg-slate-50/90 transition ${rowBg}">
+            <td class="px-3 py-4 text-center align-top">
+              <input type="checkbox" ${isMapChecked ? 'checked' : ''} ${l.status !== 'Available' ? 'disabled' : ''}
+                     onchange="toggleMapSelection('${l.id}', this.checked)"
+                     title="Include in UK/IRL Map Push"
+                     class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+            </td>
             <td class="px-4 py-4 align-top">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-semibold text-slate-900 text-sm leading-snug">Col: ${escapeHtml(colDate)}</span>
                 ${isNwd ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Next Day</span>` : ''}
+                ${isFlex ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-800">Flexible</span>` : ''}
                 ${isDupOnBoard ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-200/80 text-amber-900 border border-amber-300" title="Matching customer, route, and collection date exists on board">Duplicate</span>` : ''}
               </div>
               ${delDate ? `<div class="text-xs text-slate-600 mt-1">Del: ${escapeHtml(delDate)}</div>` : ''}
@@ -1824,29 +2344,43 @@ function doPost(e) {
             </td>
             <td class="px-4 py-4 align-top">
               <div class="font-medium text-slate-900 text-sm leading-snug">${escapeHtml(l.customer)}</div>
-              <div class="text-xs text-slate-400 mt-1">Offer: ${escapeHtml(offerDt)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">Offer: ${escapeHtml(offerDt)}</div>
+              ${l.mailSubject ? `
+                <div class="mt-1 inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] truncate" title="${escapeHtml(l.mailSubject)}">
+                  <span class="truncate">${escapeHtml(l.mailSubject)}</span>
+                </div>` : ''}
             </td>
             <td class="px-4 py-4 align-top">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-sm font-medium text-slate-800 leading-snug">${escapeHtml(cleanOrig)}</span>
                 <button type="button" onclick="toggleRegion('${l.id}')" title="Click to switch between UK Map and IRL Map"
                         class="px-1.5 py-0.5 rounded text-[10px] font-bold border transition ${reg === 'IRL' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'}">
                   ${reg}
                 </button>
+                ${isMultiStop ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">2 Cols</span>` : ''}
               </div>
             </td>
             <td class="px-4 py-4 align-top">
               <div class="text-sm font-medium text-slate-800 leading-snug">${escapeHtml(cleanDest)}</div>
             </td>
-            <td class="px-4 py-4 align-top">
+            <td class="px-3 py-4 align-top">
               <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-medium border ${badgeStyles}">
                 ${escapeHtml(l.status)}
               </span>
             </td>
             <td class="px-4 py-4 align-top text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-2">
+              <div class="inline-flex items-center gap-1.5">
+                ${hasMailRef ? `
+                  <button onclick="openLoadEmail('${l.id}')"
+                          title="${l.mailMsgId ? 'Open exact email by Message-ID in Gmail' : 'Search email in Gmail by Subject & Customer'}"
+                          class="px-2 py-1.5 border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-700 hover:text-blue-700 rounded-lg text-xs font-medium transition">
+                    Mail
+                  </button>` : ''}
+                <button onclick="startEditRow('${l.id}')" title="Edit row inline" class="px-2 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-medium transition">
+                  Edit
+                </button>
                 ${l.status === 'Available' ? `
-                  <button onclick="updateStatus('${l.id}', 'Claimed')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition shadow-2xs">
+                  <button onclick="updateStatus('${l.id}', 'Claimed')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition shadow-2xs">
                     Claim
                   </button>` : `
                   <button onclick="updateStatus('${l.id}', 'Available')" class="px-2.5 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-600 rounded-lg text-xs font-medium transition">
@@ -1869,7 +2403,7 @@ function doPost(e) {
         return;
       }
       const sorted = [...loads].sort(compareLoads);
-      const headers = ['Offer Date', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region'];
+      const headers = ['Offer Date', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region', 'Mail Subject', 'Message ID'];
       const rows = sorted.map(l => [
         formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true),
         l.customer,
@@ -1880,7 +2414,9 @@ function doPost(e) {
         l.isHaz ? 'YES' : 'NO',
         l.isLtdQty ? 'YES' : 'NO',
         l.status,
-        l.region || detectOriginRegion(l.origin)
+        l.region || detectOriginRegion(l.origin),
+        l.mailSubject || '',
+        l.mailMsgId || ''
       ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1905,22 +2441,35 @@ function doPost(e) {
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
-    function saveWebhookUrl() {
+    function saveConnections() {
       webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+      geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
+      gmailUserIndex = document.getElementById('gmailUserIndexInput').value;
       localStorage.setItem(WEBHOOK_KEY, webhookUrl);
-      updateSyncBadge();
+      localStorage.setItem(GEMINI_KEY_STORAGE, geminiApiKey);
+      localStorage.setItem(GMAIL_IDX_STORAGE, gmailUserIndex);
+      updateConnectionBadges();
       closeSetupModal();
-      showToast(webhookUrl ? 'Google Sheet connected!' : 'Switched to Local Mode');
+      showToast('Settings saved!');
       if (webhookUrl) refreshBoard();
     }
-    function updateSyncBadge() {
+    function updateConnectionBadges() {
       const badge = document.getElementById('syncStatusBadge');
       if (webhookUrl) {
         badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
         badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Google Sheet Connected';
       } else {
         badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Mode (Not Synced)';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Mode';
+      }
+
+      const aiBadge = document.getElementById('aiStatusBadge');
+      if (geminiApiKey) {
+        aiBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-500/30';
+        aiBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-blue-400"></span> Gemini AI Active';
+      } else {
+        aiBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700';
+        aiBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Parser Mode';
       }
     }
     function copyAppsScript() {
@@ -1936,6 +2485,47 @@ function doPost(e) {
     }
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Built-in Samples for Local Testing
+    function loadSampleDoubleCol() {
+      const sample = `From: Alexander Cleary <acleary@ace-express.com>
+Subject: [Bookings] RE: Curtain Loads available for collection 03/12 (midlands)
+Message-ID: <AM9P195MB1096B5F5F889D047A14787B1E44D2@AM9P195MB1096.EURP195.PROD.OUTLOOK.COM>
+Date: Tue, 1 Dec 2026 14:55:01 +0000
+
+Hi,
+
+See loads ready to collect tomorrow or thursday:
+
+FOR CURTAIN TRAILERS
+
+1.
+
+Collection: NG15 6HX
+Delivery: Tipperary
+
+2.
+
+2 Collections:
+Rugby (8-15:30)
+And Birmingham (08:00-17:30)
+
+Delivery:
+ACE EXPRESS LUSK K45 WY42`;
+      document.getElementById('rawEmailInput').value = sample;
+      runSmartExtraction(true);
+    }
+
+    function loadSampleFuzzy() {
+      const sample = `From: Tony Cochrane <toncoch@dfds.com>
+Subject: [Bookings] Load this week
+Date: Thu, 3 Dec 2026 09:15:00 +0000
+
+Hi lads,
+Can you load this week from Lutterworth LE17 to Rathcoole, either Thursday or Friday suits us?`;
+      document.getElementById('rawEmailInput').value = sample;
+      runSmartExtraction(true);
     }
 
     function loadSampleSeabridgeMulti() {
@@ -1958,53 +2548,7 @@ Non Haz curtain sider
 
 Thanks`;
       document.getElementById('rawEmailInput').value = sample;
-      const dups = parseEmailInput(sample);
-      showToast(dups > 0 ? `Loaded Seabridge 2-load sample (${dups} already on board)` : 'Loaded Seabridge 2-load sample');
-    }
-
-    function loadSampleNationalSeaways() {
-      const sample = `From: Karl Byrne <kbyrne@nationalseaways.com>
-Subject: Re: [Bookings] 2 x full loads Available
-Date: Mon, 30 Nov 2026 12:32:57 +0000
-
-OK so we can collect and deliver as below if you can make it work
-
-Collection Tomorrow Droitwich WR9 9AW
-Delivery Thursday 3rd
-
-Collection Tockwith York YO26 7QP
-Delivery Monday 7th
-________________________________
-From: Karl Byrne <kbyrne@nationalseaways.com>
-Sent: Monday 30 November 2026 11:27 am
-
-1st Load
-Collection Tockwith York YO26 7QP
-Delivery Dub 24`;
-      document.getElementById('rawEmailInput').value = sample;
-      const dups = parseEmailInput(sample);
-      showToast(dups > 0 ? `Loaded National Seaways thread (${dups} already on board)` : 'Loaded National Seaways 2-load thread');
-    }
-
-    function loadSampleAceExpress() {
-      const sample = `From: Alexander Cleary <acleary@ace-express.com>
-Subject: [Bookings] ICR1124104 - FTL Ipswich to wicklow
-Date: Fri, 27 Nov 2026 11:00:39 +0000
-
-HI,
-
-Can you cover this load next week 02/12.
-
-Collection:
-SMURFIT CORRUGATED UK
-IP21 4QH
-
-Delivery:
-Macfarlane Packaging Ireland
-A63 DR68`;
-      document.getElementById('rawEmailInput').value = sample;
-      const dups = parseEmailInput(sample);
-      showToast(dups > 0 ? `Loaded Ace Express sample (${dups} already on board)` : 'Loaded Ace Express sample');
+      runSmartExtraction(true);
     }
   </script>
 </body>
