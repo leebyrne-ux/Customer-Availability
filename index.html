@@ -70,8 +70,8 @@
   <!-- Main Layout: 4/8 Split -->
   <main class="max-w-[1780px] mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-    <!-- Left Column (4 cols): Universal Intake -->
-    <section class="xl:col-span-4 space-y-4">
+    <!-- Left Column (4 cols): Distinct Intake Dock -->
+<section class="xl:col-span-4 bg-slate-200/75 border border-slate-300/90 rounded-2xl p-3.5 space-y-3.5 shadow-inner">
 
       <!-- 1. Speed-Dial Phone & Shorthand Bar -->
       <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl shadow-xs p-4">
@@ -198,12 +198,7 @@
             <input type="text" id="searchInput" oninput="renderActiveView()" placeholder="Filter customer, stops, postcodes, dates..."
                    class="w-full px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
-          <select id="statusFilter" onchange="renderActiveView()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-            <option value="ALL">All Statuses</option>
-            <option value="Available" selected>Available Only</option>
-            <option value="Claimed">Claimed</option>
-            <option value="Expired">Expired</option>
-          </select>
+          
           <button onclick="refreshBoard()" title="Sync with Google Sheet" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
             Sync
           </button>
@@ -513,18 +508,17 @@ function doPost(e) {
     }
 
     function getFilteredSortedLoads() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      const statusFilter = document.getElementById('statusFilter').value;
-      return loads
-        .filter(l => {
-          const matchesStatus = statusFilter === 'ALL' || l.status === statusFilter;
-          const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
-          const delStr = formatCleanDateDisplay(l.deliveryDate || '');
-          const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
-          return matchesStatus && text.includes(query);
-        })
-        .sort(compareLoads);
-    }
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  return loads
+    .filter(l => {
+      if (l.status !== 'Available') return false;
+      const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
+      const delStr = formatCleanDateDisplay(l.deliveryDate || '');
+      const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
+      return text.includes(query);
+    })
+    .sort(compareLoads);
+}
 
     function classifyLoadSwimlane(load) {
       const colStr = String(load.collectionDate || load.requestedDate || '').trim();
@@ -564,27 +558,27 @@ function doPost(e) {
       const destStops = cleanLocationText(l.destination).split(/\s*\+\s*/).filter(Boolean);
       const isMulti = origStops.length > 1 || destStops.length > 1;
       const isMapChecked = mapSelectedIds.has(String(l.id));
-      const hasNotes = Boolean(l.rawNotes && l.rawNotes.trim());
 
       return `
         <div onclick="openDetailsDrawer('${l.id}')"
-             class="group bg-white rounded-xl border border-slate-200 hover:border-blue-400 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
-          <div class="px-3.5 py-2 ${reg === 'IRL' ? 'bg-emerald-50/70 border-b border-emerald-100' : 'bg-blue-50/70 border-b border-blue-100'} flex items-center justify-between gap-2">
+             title="Click card to view full email notes or edit route"
+             class="group bg-white rounded-xl border border-slate-200/90 hover:border-blue-400 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
+          <div class="px-3 py-2 ${reg === 'IRL' ? 'bg-emerald-50/80 border-b border-emerald-100' : 'bg-blue-50/80 border-b border-blue-100'} flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${reg === 'IRL' ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}">${reg}</span>
               <span class="text-xs font-bold text-slate-900">${escapeHtml(colDate)}</span>
               ${isMulti ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">${origStops.length}C / ${destStops.length}D</span>` : ''}
             </div>
-            <input type="checkbox" ${isMapChecked ? 'checked' : ''} ${l.status !== 'Available' ? 'disabled' : ''}
+            <input type="checkbox" ${isMapChecked ? 'checked' : ''}
                    onclick="event.stopPropagation(); toggleMapSelection('${l.id}', this.checked)"
                    title="Include in UK/IRL Map Push"
                    class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 cursor-pointer" />
           </div>
 
-          <div class="p-3.5 space-y-2.5">
+          <div class="p-3 space-y-2">
             <div class="space-y-1">
               ${renderStopListHtml(l.origin, 'pickup')}
-              <div class="ml-1 border-l-2 border-dashed border-slate-200 h-2.5"></div>
+              <div class="ml-1 border-l-2 border-dashed border-slate-200 h-2"></div>
               ${renderStopListHtml(l.destination, 'delivery')}
             </div>
 
@@ -592,36 +586,25 @@ function doPost(e) {
 
             <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(l.customer)}</div>
+                <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(l.customer)}</div>
                 ${l.mailSubject ? `<div class="text-[10px] text-slate-400 truncate">${escapeHtml(l.mailSubject)}</div>` : ''}
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${l.isHaz ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">HAZ</span>` : ''}
                 ${l.isLtdQty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">LQ</span>` : ''}
-                ${hasNotes ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">Notes</span>` : ''}
               </div>
             </div>
 
-            <div class="pt-1 flex items-center justify-between gap-1.5" onclick="event.stopPropagation()">
-              <button type="button" onclick="openDetailsDrawer('${l.id}')"
-                      class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
-                Recall / Edit
+            <div class="pt-1 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+              <button type="button" onclick="openLoadEmail('${l.id}')"
+                      class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-600 hover:text-blue-700 text-[11px] font-semibold transition">
+                Mail
               </button>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="openLoadEmail('${l.id}')"
-                        class="px-2 py-1 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-600 hover:text-blue-700 text-[11px] font-semibold transition">
-                  Mail
-                </button>
-                ${l.status === 'Available' ? `
-                  <button type="button" onclick="updateStatus('${l.id}', 'Claimed')"
-                          class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold transition">
-                    Claim
-                  </button>` : `
-                  <button type="button" onclick="updateStatus('${l.id}', 'Available')"
-                          class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 text-[11px] font-semibold">
-                    Reopen
-                  </button>`}
-              </div>
+              <button type="button" onclick="updateStatus('${l.id}', 'Claimed')"
+                      title="Clear load off board"
+                      class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
+                ✓ Done
+              </button>
             </div>
           </div>
         </div>
@@ -755,35 +738,6 @@ function doPost(e) {
           `).join('')
         : `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400">No active loads to plot on map.</div>`;
       plotLoadsOnMap();
-    }
-
-    function buildGmailSearchUrl(load) {
-      let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
-      if (rawPath.includes('mail.google.com/mail/')) {
-        rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
-      }
-      const uPath = rawPath.startsWith('u/') ? rawPath : `u/${rawPath}`;
-      const base = `https://mail.google.com/mail/${uPath}/#search/`;
-
-      const parts = [];
-      if (load.mailSubject && String(load.mailSubject).trim()) {
-        const cleanSubj = String(load.mailSubject)
-          .replace(/^(?:Re:|Fwd?:)\s*/i, '')
-          .replace(/^\[Bookings\]\s*/i, '')
-          .replace(/["()]/g, ' ')
-          .trim();
-        if (cleanSubj) parts.push(`subject:(${cleanSubj})`);
-      }
-      if (load.customer) {
-        const custParts = String(load.customer).split(/\s*[—–-]\s*/);
-        const contactOrCompany = custParts[custParts.length - 1].trim();
-        if (contactOrCompany && !/phone\s*call/i.test(contactOrCompany)) parts.push(contactOrCompany);
-      }
-      if (parts.length > 0) return base + encodeURIComponent(parts.join(' '));
-      if (load.mailMsgId && String(load.mailMsgId).trim()) {
-        return base + encodeURIComponent(`rfc822msgid:${String(load.mailMsgId).replace(/[<>]/g, '').trim()}`);
-      }
-      return base + encodeURIComponent(cleanLocationText(load.origin).split('+')[0].trim());
     }
 
     function openLoadEmail(id) {
@@ -1420,16 +1374,43 @@ function doPost(e) {
       }
     }
 
+    function buildGmailSearchUrl(load) {
+      let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
+      if (rawPath.includes('mail.google.com/mail/')) {
+        rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
+      }
+      const uPath = rawPath.startsWith('u/') ? rawPath : `u/${rawPath}`;
+      const base = `https://mail.google.com/mail/${uPath}/#search/`;
+
+      const terms = ['in:anywhere'];
+      if (load.mailSubject && String(load.mailSubject).trim()) {
+        const cleanSubj = String(load.mailSubject)
+          .replace(/^(?:Re:|Fwd?:|FW:|RE:)\s*/gi, '')
+          .replace(/^\[Bookings\]\s*/i, '')
+          .replace(/["()]/g, ' ')
+          .trim();
+        if (cleanSubj) terms.push(`"${cleanSubj}"`);
+      }
+      if (load.customer) {
+        const companyPart = String(load.customer).split(/\s*[—–-]\s*/)[0].trim();
+        if (companyPart && !/phone\s*call/i.test(companyPart)) {
+          terms.push(companyPart.split(/\s+/)[0]);
+        }
+      }
+      if (terms.length > 1) return base + encodeURIComponent(terms.join(' '));
+      return base + encodeURIComponent(`in:anywhere ${cleanLocationText(load.origin).split('+')[0].trim()}`);
+    }
+
     function parseEmailInput(raw) {
       if (!raw || !raw.trim()) return 0;
-      const isRawEml = /^(Delivered-To:|Received:|Return-Path:|From:|Subject:|MIME-Version:)/im.test(raw);
+      const isRawEml = /^(Delivered-To:|Received:|Return-Path:|MIME-Version:)/im.test(raw) || (/^From:\s*.+/im.test(raw) && /^Subject:\s*.+/im.test(raw));
       let headers = {}, htmlBody = '', plainBody = raw;
 
       if (isRawEml) {
         const extracted = extractTextFromMime(raw);
         headers = extracted.headers; htmlBody = extracted.html; plainBody = extracted.plain;
       } else {
-        const fromMatch = raw.match(/^(?:From|Sender):\s*(.+)$/im);
+        const fromMatch = raw.match(/^(?:From|Sender):\s*(.+)$/im) || raw.match(/^([^\r\n<]+<[^@\r\n]+@[^>\r\n]+>)/m);
         const dateMatch = raw.match(/^(?:Date|Sent):\s*(.+)$/im);
         const subjMatch = raw.match(/^Subject:\s*(.+)$/im);
         const msgIdMatch = raw.match(/^Message-ID:\s*(.+)$/im);
@@ -1454,10 +1435,13 @@ function doPost(e) {
       if (msgId) msgIdBadge.classList.remove('hidden'); else msgIdBadge.classList.add('hidden');
 
       let cleanText = plainBody;
-      if (htmlBody && !cleanText.trim()) {
+      if (htmlBody && (!cleanText.trim() || /<table/i.test(htmlBody))) {
         const doc = new DOMParser().parseFromString(htmlBody, 'text/html');
-        doc.querySelectorAll('p, div, tr, li, br').forEach(el => { if (el.tagName === 'BR') el.replaceWith('\n'); else el.append('\n'); });
-        cleanText = doc.body.textContent || '';
+        doc.querySelectorAll('td, th').forEach(el => el.append(' | '));
+        doc.querySelectorAll('p, div, tr, li, br').forEach(el => {
+          if (el.tagName === 'BR') el.replaceWith('\n'); else el.append('\n');
+        });
+        cleanText = (doc.body.textContent || '').replace(/\|\s*\n/g, '\n');
       }
 
       const { latestLines, quotedLines } = splitReplyThread(cleanText);
