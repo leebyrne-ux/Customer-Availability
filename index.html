@@ -417,31 +417,69 @@ function doPost(e) {
     };
 
     const FREIGHT_COORDS = {
+      // Ireland & Northern Ireland
       'DUBLIN': [53.3498, -6.2603], 'DUB 24': [53.2879, -6.3735], 'RATHCOOLE': [53.2815, -6.4659],
       'LUSK': [53.5256, -6.1642], 'SWORDS': [53.4597, -6.2181], 'DONABATE': [53.4864, -6.1517],
-      'CORK': [51.8985, -8.4756], 'MONKSTOWN': [51.8465, -8.3324], 'TIPPERARY': [52.4738, -8.1619],
-      'CAHIR': [52.3752, -7.9219], 'WICKLOW': [52.9808, -6.0446], 'GREYSTONES': [53.1409, -6.0631],
-      'PORTLAOISE': [53.0344, -7.2998], 'GALWAY': [53.2707, -9.0568], 'LIMERICK': [52.6638, -8.6267],
-      'WATERFORD': [52.2593, -7.1101], 'WEXFORD': [52.3369, -6.4633], 'DUNDALK': [54.0037, -6.4021],
-      'DROGHEDA': [53.7179, -6.3561], 'NAAS': [53.2158, -6.6669], 'ATHLONE': [53.4239, -7.9407],
-      'KILKELLY': [53.8694, -8.8475], 'MAYO': [53.8500, -9.3000], 'BELFAST': [54.5973, -5.9301],
-      'NEWRY': [54.1751, -6.3402], 'DERRY': [54.9966, -7.3086], 'LARNE': [54.8576, -5.8186],
-      'WARRENPOINT': [54.0998, -6.2547], 'BIRMINGHAM': [52.4862, -1.8904], 'RUGBY': [52.3709, -1.2615],
-      'DROITWICH': [52.2673, -2.1489], 'YORK': [53.9591, -1.0815], 'TOCKWITH': [53.9635, -1.3095],
+      'BALBRIGGAN': [53.6108, -6.1819], 'BLANCHARDSTOWN': [53.3880, -6.3756], 'TALLAGHT': [53.2879, -6.3735],
+      'CLONDALKIN': [53.3230, -6.3950], 'CITYWEST': [53.2870, -6.4250], 'GREENOGUE': [53.3050, -6.4680],
+      'CORK': [51.8985, -8.4756], 'MONKSTOWN': [51.8465, -8.3324], 'RINGASKIDDY': [51.8330, -8.3200],
+      'LITTLE ISLAND': [51.9030, -8.3650], 'MALLOW': [52.1390, -8.6530], 'MIDLETON': [51.9150, -8.1750],
+      'TIPPERARY': [52.4738, -8.1619], 'CAHIR': [52.3752, -7.9219], 'CLONMEL': [52.3550, -7.7030],
+      'NENAGH': [52.8619, -8.1967], 'THURLES': [52.6819, -7.8022], 'ROSCREA': [52.9540, -7.8010],
+      'WICKLOW': [52.9808, -6.0446], 'GREYSTONES': [53.1409, -6.0631], 'BRAY': [53.2009, -6.1111],
+      'ARKLOW': [52.7931, -6.1414], 'PORTLAOISE': [53.0344, -7.2998], 'TULLAMORE': [53.2740, -7.4889],
+      'MULLINGAR': [53.5260, -7.3380], 'ATHLONE': [53.4239, -7.9407], 'LONGFORD': [53.7276, -7.7933],
+      'GALWAY': [53.2707, -9.0568], 'ORANMORE': [53.2690, -8.9230], 'TUAM': [53.5140, -8.8550],
+      'LIMERICK': [52.6638, -8.6267], 'SHANNON': [52.7120, -8.8750], 'ENNIS': [52.8436, -8.9864],
+      'WATERFORD': [52.2593, -7.1101], 'DUNGARVAN': [52.0881, -7.6253], 'NEW ROSS': [52.3960, -6.9370],
+      'WEXFORD': [52.3369, -6.4633], 'ENNISCORTHY': [52.5008, -6.5578], 'GOREY': [52.6747, -6.2925],
+      'ROSSLARE': [52.2519, -6.3389], 'KILKENNY': [52.6541, -7.2448], 'CARLOW': [52.8408, -6.9261],
+      'NAAS': [53.2158, -6.6669], 'NEWBRIDGE': [53.1819, -6.7967], 'KILDARE': [53.1561, -6.9144],
+      'DUNDALK': [54.0037, -6.4021], 'DROGHEDA': [53.7179, -6.3561], 'NAVAN': [53.6528, -6.6814],
+      'ASHBOURNE': [53.5110, -6.3980], 'CAVAN': [53.9908, -7.3606], 'MONAGHAN': [54.2492, -6.9683],
+      'KILKELLY': [53.8694, -8.8475], 'MAYO': [53.8500, -9.3000], 'CASTLEBAR': [53.8570, -9.2980],
+      'BALLINA': [54.1130, -9.1560], 'SLIGO': [54.2766, -8.4761], 'LETTERKENNY': [54.9558, -7.7342],
+      'TRALEE': [52.2713, -9.6999], 'KILLARNEY': [52.0599, -9.5044],
+      'BELFAST': [54.5973, -5.9301], 'NEWRY': [54.1751, -6.3402], 'DERRY': [54.9966, -7.3086],
+      'LARNE': [54.8576, -5.8186], 'WARRENPOINT': [54.0998, -6.2547], 'LISBURN': [54.5162, -6.0580],
+      'PORTADOWN': [54.4230, -6.4450], 'CRAIGAVON': [54.4470, -6.3870], 'ANTRIM': [54.7195, -6.2072],
+      'A63': [53.1409, -6.0631], 'K45': [53.5256, -6.1642], 'R32': [53.0344, -7.2998],
+      'D11': [53.4050, -6.3450], 'D15': [53.3880, -6.3756], 'D22': [53.3230, -6.3950],
+      'D24': [53.2879, -6.3735], 'W91': [53.2158, -6.6669], 'T12': [51.8985, -8.4756],
+      'T45': [51.9030, -8.3650], 'V94': [52.6638, -8.6267], 'H91': [53.2707, -9.0568],
+      'Y35': [52.3369, -6.4633], 'X91': [52.2593, -7.1101], 'BT': [54.5973, -5.9301],
+
+      // UK & Midlands / Ports
+      'BIRMINGHAM': [52.4862, -1.8904], 'RUGBY': [52.3709, -1.2615], 'DROITWICH': [52.2673, -2.1489],
+      'WORCESTER': [52.1936, -2.2216], 'WOLVERHAMPTON': [52.5870, -2.1288], 'WALSALL': [52.5860, -1.9829],
+      'TAMWORTH': [52.6330, -1.6950], 'NUNEATON': [52.5230, -1.4680], 'COVENTRY': [52.4068, -1.5197],
+      'LUTTERWORTH': [52.4573, -1.2029], 'LEICESTER': [52.6369, -1.1398], 'NORTHAMPTON': [52.2405, -0.9027],
+      'DAVENTRY': [52.2580, -1.1630], 'CORBY': [52.4910, -0.6960], 'KETTERING': [52.3980, -0.7270],
+      'MILTON KEYNES': [52.0406, -0.7594], 'BEDFORD': [52.1360, -0.4667], 'PETERBOROUGH': [52.5695, -0.2405],
+      'NOTTINGHAM': [52.9548, -1.1581], 'DERBY': [52.9225, -1.4746], 'CHESTERFIELD': [53.2350, -1.4210],
+      'SHEFFIELD': [53.3811, -1.4701], 'ROTHERHAM': [53.4326, -1.3635], 'DONCASTER': [53.5228, -1.1285],
+      'LEEDS': [53.8008, -1.5491], 'BRADFORD': [53.7960, -1.7594], 'WAKEFIELD': [53.6830, -1.4977],
+      'YORK': [53.9591, -1.0815], 'TOCKWITH': [53.9635, -1.3095], 'HULL': [53.7676, -0.3274],
+      'IMMINGHAM': [53.6140, -0.2190], 'FLIXBOROUGH': [53.6214, -0.6836], 'SCUNTHORPE': [53.5809, -0.6502],
       'MANCHESTER': [53.4808, -2.2426], 'WARRINGTON': [53.3900, -2.5970], 'LIVERPOOL': [53.4084, -2.9916],
-      'ST HELENS': [53.4532, -2.7368], 'IPSWICH': [52.0567, 1.1482], 'UXBRIDGE': [51.5465, -0.4781],
-      'STANFORD LE HOPE': [51.5142, 0.4241], 'ROCHESTER': [51.3883, 0.5056], 'GATESHEAD': [54.9621, -1.6017],
-      'FLIXBOROUGH': [53.6214, -0.6836], 'LUTTERWORTH': [52.4573, -1.2029], 'LEEDS': [53.8008, -1.5491],
-      'SHEFFIELD': [53.3811, -1.4701], 'NOTTINGHAM': [52.9548, -1.1581], 'DERBY': [52.9225, -1.4746],
-      'LEICESTER': [52.6369, -1.1398], 'COVENTRY': [52.4068, -1.5197], 'BRISTOL': [51.4545, -2.5879],
-      'NORTHAMPTON': [52.2405, -0.9027], 'GLASGOW': [55.8642, -4.2518], 'EDINBURGH': [55.9533, -3.1883],
-      'CARDIFF': [51.4816, -3.1791], 'HOLYHEAD': [53.3094, -4.6330], 'HEYSHAM': [54.0478, -2.8994],
-      'CAIRNRYAN': [54.9698, -5.0195], 'NG15': [53.0430, -1.2130], 'CV21': [52.3709, -1.2615],
-      'B18': [52.4950, -1.9220], 'WR9': [52.2673, -2.1489], 'YO26': [53.9635, -1.3095],
-      'SS17': [51.5142, 0.4241], 'ME2': [51.3910, 0.4850], 'IP1': [52.0567, 1.1482],
-      'IP21': [52.3610, 1.1520], 'NN4': [52.2220, -0.8920], 'DE55': [53.0980, -1.3850],
-      'WA9': [53.4380, -2.7120], 'A63': [53.1409, -6.0631], 'K45': [53.5256, -6.1642],
-      'R32': [53.0344, -7.2998], 'D11': [53.4050, -6.3450], 'D24': [53.2879, -6.3735]
+      'ST HELENS': [53.4532, -2.7368], 'WIDNES': [53.3630, -2.7280], 'RUNCORN': [53.3410, -2.7330],
+      'PRESTON': [53.7632, -2.7031], 'HEYSHAM': [54.0478, -2.8994], 'LANCASTER': [54.0466, -2.8007],
+      'STOKE': [53.0027, -2.1794], 'CREWE': [53.0988, -2.4405], 'CHESTER': [53.1930, -2.8931],
+      'IPSWICH': [52.0567, 1.1482], 'FELIXSTOWE': [51.9617, 1.3513], 'NORWICH': [52.6309, 1.2974],
+      'CAMBRIDGE': [52.2053, 0.1218], 'PURFLEET': [51.4820, 0.2390], 'TILBURY': [51.4620, 0.3550],
+      'STANFORD LE HOPE': [51.5142, 0.4241], 'GRAYS': [51.4750, 0.3250], 'DARTFORD': [51.4462, 0.2155],
+      'ROCHESTER': [51.3883, 0.5056], 'MAIDSTONE': [51.2704, 0.5227], 'DOVER': [51.1279, 1.3134],
+      'UXBRIDGE': [51.5465, -0.4781], 'HEATHROW': [51.4700, -0.4543], 'SLOUGH': [51.5105, -0.5950],
+      'READING': [51.4543, -0.9781], 'SWINDON': [51.5558, -1.7797], 'BRISTOL': [51.4545, -2.5879],
+      'GLOUCESTER': [51.8642, -2.2382], 'CARDIFF': [51.4816, -3.1791], 'NEWPORT': [51.5842, -2.9977],
+      'HOLYHEAD': [53.3094, -4.6330], 'NEWCASTLE': [54.9783, -1.6178], 'GATESHEAD': [54.9621, -1.6017],
+      'SUNDERLAND': [54.9069, -1.3838], 'MIDDLESBROUGH': [54.5742, -1.2350], 'CARLISLE': [54.8925, -2.9329],
+      'GLASGOW': [55.8642, -4.2518], 'EDINBURGH': [55.9533, -3.1883], 'CAIRNRYAN': [54.9698, -5.0195],
+      'NG15': [53.0430, -1.2130], 'CV21': [52.3709, -1.2615], 'B18': [52.4950, -1.9220],
+      'WR9': [52.2673, -2.1489], 'YO26': [53.9635, -1.3095], 'SS17': [51.5142, 0.4241],
+      'ME2': [51.3910, 0.4850], 'IP1': [52.0567, 1.1482], 'IP21': [52.3610, 1.1520],
+      'NN4': [52.2220, -0.8920], 'DE55': [53.0980, -1.3850], 'WA9': [53.4380, -2.7120],
+      'LE17': [52.4573, -1.2029], 'RM19': [51.4820, 0.2390], 'DN15': [53.6214, -0.6836]
     };
 
     let loads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -457,6 +495,10 @@ function doPost(e) {
     let leafletMap = null;
     let mapLayerGroup = null;
     let focusedMapLoadId = null;
+    let mapLayersByLoad = {};
+    const GEOCODE_CACHE_KEY = 'backup_loads_geocode_cache_v1';
+    let geocodeCache = JSON.parse(localStorage.getItem(GEOCODE_CACHE_KEY) || '{}');
+    const pendingGeocodes = new Set();
     let latestExtractedRawBody = '';
 
     function safeRefreshIcons() {
@@ -640,13 +682,34 @@ function doPost(e) {
       `).join('');
     }
 
-    function lookupLocationLatLng(locStr) {
+    function lookupLocationLatLng(locStr, regionHint = 'UK') {
       const clean = cleanLocationText(locStr).toUpperCase();
       if (!clean) return null;
+
+      // 1. Check built-in fast dictionary
       const pcMatch = clean.match(/\b([A-Z]{1,2}\d{1,2})\b/);
       if (pcMatch && FREIGHT_COORDS[pcMatch[1]]) return FREIGHT_COORDS[pcMatch[1]];
       for (const [key, coords] of Object.entries(FREIGHT_COORDS)) {
         if (clean.includes(key)) return coords;
+      }
+
+      // 2. Check cached live lookups
+      if (geocodeCache[clean]) return geocodeCache[clean];
+
+      // 3. Queue background lookup for UK/Ireland town/postcode
+      if (!pendingGeocodes.has(clean)) {
+        pendingGeocodes.add(clean);
+        const countrySuffix = regionHint === 'IRL' ? 'Ireland' : 'United Kingdom';
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb,ie&q=${encodeURIComponent(clean + ', ' + countrySuffix)}`)
+          .then(r => r.json())
+          .then(data => {
+            if (Array.isArray(data) && data[0]) {
+              geocodeCache[clean] = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+              localStorage.setItem(GEOCODE_CACHE_KEY, JSON.stringify(geocodeCache));
+              if (currentView === 'map') renderSplitMap();
+            }
+          })
+          .catch(() => {});
       }
       return null;
     }
@@ -654,7 +717,13 @@ function doPost(e) {
     function initOrRefreshMap() {
       if (typeof L === 'undefined') return;
       if (!leafletMap) {
-        leafletMap = L.map('dispatchMap').setView([53.6, -4.2], 6);
+        const ukIrlBounds = L.latLngBounds([49.2, -11.2], [60.9, 2.2]);
+        leafletMap = L.map('dispatchMap', {
+          maxBounds: ukIrlBounds,
+          maxBoundsViscosity: 0.85,
+          minZoom: 5
+        }).fitBounds(ukIrlBounds);
+
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Tiles &copy; Esri',
           maxZoom: 18
@@ -665,81 +734,137 @@ function doPost(e) {
     }
 
     function focusLoadOnMap(id) {
-      focusedMapLoadId = String(id);
+      focusedMapLoadId = focusedMapLoadId === String(id) ? null : String(id);
       renderSplitMap();
+    }
+
+    function highlightLoadOnMap(id) {
+      const targetId = id ? String(id) : null;
+      Object.entries(mapLayersByLoad).forEach(([loadId, entry]) => {
+        const isHot = targetId && loadId === targetId;
+        const isDim = targetId && loadId !== targetId;
+        if (entry.line) {
+          entry.line.setStyle({
+            weight: isHot ? 5 : (focusedMapLoadId ? 3.5 : 2.5),
+            opacity: isHot ? 1 : (isDim ? 0.2 : 0.65),
+            dashArray: isHot ? null : '6, 6'
+          });
+          if (isHot) entry.line.bringToFront();
+        }
+        entry.markers.forEach(m => {
+          m.setRadius(isHot ? 11 : 8);
+          m.setStyle({ fillOpacity: isHot ? 1 : (isDim ? 0.3 : 0.95) });
+          if (isHot) m.bringToFront();
+        });
+      });
     }
 
     function plotLoadsOnMap() {
       if (!leafletMap || !mapLayerGroup) return;
       mapLayerGroup.clearLayers();
+      mapLayersByLoad = {};
+
       const filtered = getFilteredSortedLoads();
       const toPlot = focusedMapLoadId ? filtered.filter(l => String(l.id) === focusedMapLoadId) : filtered;
       const focusLabel = document.getElementById('mapFocusLabel');
-      if (focusedMapLoadId && toPlot.length > 0) {
-        focusLabel.innerHTML = `Focused: <strong>${escapeHtml(toPlot[0].customer)}</strong> <button onclick="focusedMapLoadId=null; renderSplitMap();" class="ml-2 underline text-blue-300">Show All</button>`;
-      } else {
-        focusLabel.textContent = `Plotting ${filtered.length} active load(s) across UK & Ireland`;
-      }
-
       const bounds = [];
+      let plottedCount = 0;
+
       toPlot.forEach(l => {
+        const reg = l.region || detectOriginRegion(l.origin);
         const origStops = cleanLocationText(l.origin).split(/\s*\+\s*/).filter(Boolean);
         const destStops = cleanLocationText(l.destination).split(/\s*\+\s*/).filter(Boolean);
         const routePoints = [];
+        const entry = { markers: [], line: null };
 
         origStops.forEach((stop, i) => {
-          const coords = lookupLocationLatLng(stop);
+          const coords = lookupLocationLatLng(stop, reg);
           if (coords) {
             routePoints.push(coords);
             bounds.push(coords);
-            L.circleMarker(coords, { radius: 8, fillColor: '#2563eb', color: '#ffffff', weight: 2, fillOpacity: 0.95 })
+            const marker = L.circleMarker(coords, { radius: 8, fillColor: '#2563eb', color: '#ffffff', weight: 2, fillOpacity: 0.95 })
               .addTo(mapLayerGroup)
               .bindPopup(`<strong>Pickup ${origStops.length > 1 ? i + 1 : ''}:</strong> ${escapeHtml(stop)}<br/><strong>Customer:</strong> ${escapeHtml(l.customer)}`);
+            entry.markers.push(marker);
           }
         });
 
         destStops.forEach((stop, i) => {
-          const coords = lookupLocationLatLng(stop);
+          const coords = lookupLocationLatLng(stop, reg === 'UK' ? 'IRL' : 'UK');
           if (coords) {
             routePoints.push(coords);
             bounds.push(coords);
-            L.circleMarker(coords, { radius: 8, fillColor: '#f59e0b', color: '#ffffff', weight: 2, fillOpacity: 0.95 })
+            const marker = L.circleMarker(coords, { radius: 8, fillColor: '#f59e0b', color: '#ffffff', weight: 2, fillOpacity: 0.95 })
               .addTo(mapLayerGroup)
               .bindPopup(`<strong>Delivery ${destStops.length > 1 ? i + 1 : ''}:</strong> ${escapeHtml(stop)}<br/><strong>Customer:</strong> ${escapeHtml(l.customer)}`);
+            entry.markers.push(marker);
           }
         });
 
         if (routePoints.length >= 2) {
-          L.polyline(routePoints, {
-            color: l.region === 'IRL' ? '#059669' : '#2563eb',
-            weight: focusedMapLoadId ? 3.5 : 2,
-            opacity: focusedMapLoadId ? 0.9 : 0.55,
+          entry.line = L.polyline(routePoints, {
+            color: reg === 'IRL' ? '#059669' : '#2563eb',
+            weight: focusedMapLoadId ? 3.5 : 2.5,
+            opacity: focusedMapLoadId ? 0.9 : 0.65,
             dashArray: '6, 6'
           }).addTo(mapLayerGroup);
         }
+
+        if (entry.markers.length > 0) {
+          plottedCount++;
+          mapLayersByLoad[String(l.id)] = entry;
+        }
       });
 
-      if (bounds.length > 0) leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
+      if (focusedMapLoadId && toPlot.length > 0) {
+        focusLabel.innerHTML = `Focused: <strong>${escapeHtml(toPlot[0].customer)}</strong> <button onclick="focusedMapLoadId=null; renderSplitMap();" class="ml-2 underline text-blue-300">Show All (${filtered.length})</button>`;
+      } else {
+        focusLabel.textContent = `Showing ${plottedCount} of ${filtered.length} active load(s) on UK & IRL map`;
+      }
+
+      if (bounds.length > 0) {
+        leafletMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 8 });
+      } else {
+        leafletMap.fitBounds([[49.2, -11.2], [60.9, 2.2]]);
+      }
     }
 
     function renderSplitMap() {
       const listEl = document.getElementById('mapCardsList');
-      const filtered = getFilteredSortedLoads();
-      listEl.innerHTML = filtered.length > 0
-        ? filtered.map(l => `
-            <div class="rounded-xl ${String(l.id) === focusedMapLoadId ? 'ring-2 ring-blue-500' : ''}">
-              <div class="flex justify-end px-2.5 py-1 bg-slate-50 border-x border-t border-slate-200 rounded-t-xl">
-                <button type="button" onclick="focusLoadOnMap('${l.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">
-                  Pin on Map
-                </button>
-              </div>
-              ${renderVisualLoadCard(l)}
-            </div>
-          `).join('')
-        : `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400">No active loads to plot on map.</div>`;
-      plotLoadsOnMap();
-    }
+      if (!listEl) return;
+      try {
+        const filtered = getFilteredSortedLoads();
+        listEl.innerHTML = filtered.length > 0
+          ? filtered.map(l => {
+              const reg = l.region || detectOriginRegion(l.origin);
+              const origMapped = cleanLocationText(l.origin).split(/\s*\+\s*/).some(s => Boolean(lookupLocationLatLng(s, reg)));
+              const destMapped = cleanLocationText(l.destination).split(/\s*\+\s*/).some(s => Boolean(lookupLocationLatLng(s, reg === 'UK' ? 'IRL' : 'UK')));
+              const isMapped = origMapped || destMapped;
+              const isFocused = String(l.id) === focusedMapLoadId;
 
+              return `
+                <div onmouseenter="highlightLoadOnMap('${l.id}')"
+                     onmouseleave="highlightLoadOnMap(null)"
+                     class="rounded-xl transition ${isFocused ? 'ring-2 ring-blue-500' : ''}">
+                  <div class="flex items-center justify-between px-3 py-1 bg-slate-50 border-x border-t border-slate-200 rounded-t-xl">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${isMapped ? 'text-emerald-700' : 'text-amber-700'}">
+                      <span class="w-2 h-2 rounded-full ${isMapped ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                      ${isMapped ? (origMapped && destMapped ? 'Plotted on Map' : 'Partial Pin') : 'Town Unmapped'}
+                    </span>
+                    <button type="button" onclick="focusLoadOnMap('${l.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">
+                      ${isFocused ? 'Show All' : 'Zoom to Route'}
+                    </button>
+                  </div>
+                  ${renderVisualLoadCard(l)}
+                </div>
+              `;
+            }).join('')
+          : `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">No active loads on the board right now. Add a load on the left or click <strong>Sync</strong>.</div>`;
+        plotLoadsOnMap();
+      } catch (err) {
+        listEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 p-4 rounded-xl text-xs text-rose-700">Split-Map error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
     function openLoadEmail(id) {
       const load = loads.find(l => String(l.id) === String(id));
       if (load) window.open(buildGmailSearchUrl(load), '_blank');
