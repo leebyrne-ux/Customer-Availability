@@ -1574,20 +1574,27 @@ function splitRouteStops(stopsStr) {
       }
     }
     function buildGmailSearchUrl(load) {
-      if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
-        const savedUrl = String(load.mailMsgId).trim();
-        // If it's a valid hex thread URL (#all/193a8f...), open it directly
-        if (!savedUrl.includes('/popout') && !savedUrl.includes('thread-f:')) {
-          return savedUrl;
-        }
-      }
+      // 1. Build this team member's own delegated Gmail base URL from their Setup modal
       let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
       if (rawPath.includes('mail.google.com/mail/')) {
         rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
       }
       const uPath = rawPath.startsWith('u/') ? rawPath : `u/${rawPath}`;
-      const base = `https://mail.google.com/mail/${uPath}/#search/`;
+      const userGmailBase = `https://mail.google.com/mail/${uPath}/`;
 
+      // 2. If the Chrome widget saved an exact thread/search hash, attach it to THIS user's mailbox path
+      if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
+        const savedUrl = String(load.mailMsgId).trim();
+        if (!savedUrl.includes('/popout') && !savedUrl.includes('thread-f:')) {
+          const hashIdx = savedUrl.indexOf('#');
+          if (hashIdx !== -1) {
+            return userGmailBase + savedUrl.slice(hashIdx);
+          }
+          return savedUrl;
+        }
+      }
+
+      // 3. Fallback search if logged manually without the widget
       const terms = ['in:anywhere'];
       if (load.mailSubject && String(load.mailSubject).trim()) {
         const cleanSubj = String(load.mailSubject)
@@ -1603,8 +1610,8 @@ function splitRouteStops(stopsStr) {
           terms.push(companyPart.split(/\s+/)[0]);
         }
       }
-      if (terms.length > 1) return base + encodeURIComponent(terms.join(' '));
-      return base + encodeURIComponent(`in:anywhere ${cleanLocationText(load.origin).split('+')[0].trim()}`);
+      if (terms.length > 1) return userGmailBase + '#search/' + encodeURIComponent(terms.join(' '));
+      return userGmailBase + '#search/' + encodeURIComponent(`in:anywhere ${cleanLocationText(load.origin).split('+')[0].trim()}`);
     }
 
     function parseEmailInput(raw) {
