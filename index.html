@@ -45,8 +45,9 @@
         </button>
         <button type="button" id="viewBtn-table" onclick="switchView('table')"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
-          <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
-          <span>Raw Table</span>
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>Quotes</span>
+          <span id="quotesTabCount" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
         </button>
       </div>
 
@@ -181,11 +182,16 @@
 
         <div id="stagedLoadsContainer" class="space-y-3 max-h-[430px] overflow-y-auto pr-1"></div>
 
-        <button type="button" onclick="commitStagedLoads()"
-                class="w-full mt-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-xs transition flex items-center justify-center gap-2">
-          <span id="submitBtnLabel">+ Add Load to Board</span>
-        </button>
-      </div>
+        <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+          <button type="button" onclick="commitStagedLoads('Available')"
+                  class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-1.5">
+            <span id="submitBtnLabel">+ Availability</span>
+          </button>
+          <button type="button" onclick="commitStagedLoads('Quote')"
+                  class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-1.5">
+            <span id="quoteBtnLabel">+ Save Quote</span>
+          </button>
+        </div>
     </section>
 
     <!-- Right Column (8 cols): Visual Swimlanes / Split-Map / Raw Table -->
@@ -240,28 +246,28 @@
         </div>
       </div>
 
-      <!-- VIEW 3: RAW DATA TABLE -->
+      <!-- VIEW 3: QUOTES & RATE REQUESTS -->
       <div id="view-table" class="hidden bg-white rounded-2xl shadow-xs border border-slate-200/90 p-5">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-semibold text-slate-500">Click any row to open the full Email / Notes Recall Drawer</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Pending Quotes & Rate Requests</h2>
+            <p class="text-xs text-slate-500">Click any quote to view original email notes, or promote it straight to Swimlanes when booked.</p>
+          </div>
           <select id="sortSelect" onchange="handleSortSelect(this.value)" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none">
-            <option value="collectionDate:asc" selected>Collection Date: Soonest First</option>
-            <option value="collectionDate:desc">Collection Date: Latest First</option>
-            <option value="offerDate:desc">Offer Date: Newest First</option>
+            <option value="offerDate:desc" selected>Quoted Date: Newest First</option>
+            <option value="collectionDate:asc">Collection Date: Soonest First</option>
             <option value="customer:asc">Customer: A &rarr; Z</option>
           </select>
         </div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider font-semibold select-none">
+            <thead class="bg-amber-50/70 text-slate-700 text-xs uppercase tracking-wider font-semibold select-none">
               <tr>
-                <th class="px-3 py-3 text-center w-[4%]">Map</th>
-                <th onclick="toggleSort('collectionDate')" class="px-4 py-3 text-left cursor-pointer hover:bg-slate-100 w-[22%]">Collection / Delivery</th>
-                <th onclick="toggleSort('customer')" class="px-4 py-3 text-left cursor-pointer hover:bg-slate-100 w-[22%]">Customer & Subject</th>
-                <th onclick="toggleSort('origin')" class="px-4 py-3 text-left cursor-pointer hover:bg-slate-100 w-[19%]">Loading Stops</th>
-                <th onclick="toggleSort('destination')" class="px-4 py-3 text-left cursor-pointer hover:bg-slate-100 w-[17%]">Delivery Stops</th>
-                <th class="px-3 py-3 text-left w-[7%]">Status</th>
-                <th class="px-4 py-3 text-right w-[9%]">Action</th>
+                <th onclick="toggleSort('collectionDate')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[21%]">Target Date</th>
+                <th onclick="toggleSort('customer')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[24%]">Customer & Subject</th>
+                <th onclick="toggleSort('origin')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[21%]">Loading Stops</th>
+                <th onclick="toggleSort('destination')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[20%]">Delivery Stops</th>
+                <th class="px-4 py-3 text-right w-[14%]">Action</th>
               </tr>
             </thead>
             <tbody id="loadsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -479,8 +485,27 @@ function doPost(e) {
       'WR9': [52.2673, -2.1489], 'YO26': [53.9635, -1.3095], 'SS17': [51.5142, 0.4241],
       'ME2': [51.3910, 0.4850], 'IP1': [52.0567, 1.1482], 'IP21': [52.3610, 1.1520],
       'NN4': [52.2220, -0.8920], 'DE55': [53.0980, -1.3850], 'WA9': [53.4380, -2.7120],
-      'LE17': [52.4573, -1.2029], 'RM19': [51.4820, 0.2390], 'DN15': [53.6214, -0.6836]
-    };
+      'LE17': [52.4573, -1.2029], 'RM19': [51.4820, 0.2390], 'DN15': [53.6214, -0.6836],
+	// Extra South-East UK & NI Postcode Areas
+      'TW4': [51.4620, -0.3850], 'TW': [51.4500, -0.3500], 'RH14': [51.0220, -0.4510],
+      'RH': [51.1150, -0.1850], 'GU': [51.2362, -0.5704], 'KT': [51.3800, -0.3000],
+      'CR': [51.3762, -0.0982], 'BR': [51.4039, 0.0198], 'SE': [51.4750, -0.0500],
+      'E': [51.5350, 0.0250], 'NW': [51.5550, -0.2100], 'UB': [51.5300, -0.4400],
+      'HA': [51.5800, -0.3400], 'WD': [51.6565, -0.3903], 'AL': [51.7520, -0.3360],
+      'SG': [51.9020, -0.2020], 'LU': [51.8787, -0.4200], 'MK': [52.0406, -0.7594],
+      'NN': [52.2405, -0.9027], 'CV': [52.4068, -1.5197], 'LE': [52.6369, -1.1398],
+      'NG': [52.9548, -1.1581], 'DE': [52.9225, -1.4746], 'ST': [53.0027, -2.1794],
+      'WA': [53.3900, -2.5970], 'WN': [53.5450, -2.6320], 'PR': [53.7632, -2.7031],
+      'L': [53.4084, -2.9916], 'M': [53.4808, -2.2426], 'LS': [53.8008, -1.5491],
+      'WF': [53.6830, -1.4977], 'S': [53.3811, -1.4701], 'DN': [53.5228, -1.1285],
+      'HU': [53.7676, -0.3274], 'YO': [53.9591, -1.0815], 'NE': [54.9783, -1.6178],
+      'SR': [54.9069, -1.3838], 'TS': [54.5742, -1.2350], 'CA': [54.8925, -2.9329],
+      'HILLTOWN': [54.1950, -6.1220], 'RATHFRILAND': [54.2380, -6.1580], 'BANBRIDGE': [54.3480, -6.2710],
+      'ARMAGH': [54.3503, -6.6528], 'DUNGANNON': [54.5060, -6.7680], 'OMAGH': [54.5980, -7.3090],
+      'ENNISKILLEN': [54.3440, -7.6380], 'COLERAINE': [55.1320, -6.6680], 'BALLYMENA': [54.8640, -6.2760],
+      'BT34': [54.1751, -6.3402], 'BT35': [54.1900, -6.4000], 'BT32': [54.3480, -6.2710],
+      'BT62': [54.4470, -6.3870], 'BT66': [54.4620, -6.3350], 'BT70': [54.5060, -6.7680],    
+};
 
     let loads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let webhookUrl = localStorage.getItem(WEBHOOK_KEY) || DEFAULT_WEBHOOK_URL;
@@ -543,24 +568,27 @@ function doPost(e) {
     }
 
     function renderActiveView() {
-      updateNextDayMapCounts();
-      if (currentView === 'swimlanes') renderSwimlanes();
-      else if (currentView === 'map') renderSplitMap();
-      else renderTable();
-    }
+   updateNextDayMapCounts();
+   const qBadge = document.getElementById('quotesTabCount');
+   if (qBadge) qBadge.textContent = loads.filter(l => l.status === 'Quote').length;
 
-    function getFilteredSortedLoads() {
-  const query = document.getElementById('searchInput').value.toLowerCase();
-  return loads
-    .filter(l => {
-      if (l.status !== 'Available') return false;
-      const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
-      const delStr = formatCleanDateDisplay(l.deliveryDate || '');
-      const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
-      return text.includes(query);
-    })
-    .sort(compareLoads);
-}
+   if (currentView === 'swimlanes') renderSwimlanes();
+   else if (currentView === 'map') renderSplitMap();
+   else renderQuotes();
+ }
+
+ function getFilteredSortedLoads(targetStatus = 'Available') {
+   const query = document.getElementById('searchInput').value.toLowerCase();
+   return loads
+     .filter(l => {
+       if (l.status !== targetStatus) return false;
+       const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
+       const delStr = formatCleanDateDisplay(l.deliveryDate || '');
+       const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
+       return text.includes(query);
+     })
+     .sort(compareLoads);
+ }
 
     function classifyLoadSwimlane(load) {
       const colStr = String(load.collectionDate || load.requestedDate || '').trim();
@@ -577,9 +605,15 @@ function doPost(e) {
       }
       return 'nextWeek';
     }
+function splitRouteStops(stopsStr) {
+      return cleanLocationText(stopsStr)
+        .split(/\s*(?:\+|&|\band\b|\/)\s*/i)
+        .map(s => cleanLocationText(s))
+        .filter(Boolean);
+    }
 
     function renderStopListHtml(stopsStr, type = 'pickup') {
-      const stops = cleanLocationText(stopsStr).split(/\s*\+\s*/).filter(Boolean);
+      const stops = splitRouteStops(stopsStr);
       if (stops.length === 0) return '<span class="text-slate-400 text-xs">TBC</span>';
       const dotColor = type === 'pickup' ? 'bg-blue-600' : 'bg-amber-500';
       return stops.map((s, idx) => `
@@ -591,13 +625,12 @@ function doPost(e) {
         </div>
       `).join('');
     }
-
-    function renderVisualLoadCard(l) {
+	function renderVisualLoadCard(l) {
       const reg = l.region || detectOriginRegion(l.origin);
       const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
       const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
-      const origStops = cleanLocationText(l.origin).split(/\s*\+\s*/).filter(Boolean);
-      const destStops = cleanLocationText(l.destination).split(/\s*\+\s*/).filter(Boolean);
+      const origStops = splitRouteStops(l.origin);
+      const destStops = splitRouteStops(l.destination);
       const isMulti = origStops.length > 1 || destStops.length > 1;
       const isMapChecked = mapSelectedIds.has(String(l.id));
 
@@ -681,23 +714,28 @@ function doPost(e) {
         </div>
       `).join('');
     }
-
     function lookupLocationLatLng(locStr, regionHint = 'UK') {
       const clean = cleanLocationText(locStr).toUpperCase();
       if (!clean) return null;
 
-      // 1. Check built-in fast dictionary
-      const pcMatch = clean.match(/\b([A-Z]{1,2}\d{1,2})\b/);
-      if (pcMatch && FREIGHT_COORDS[pcMatch[1]]) return FREIGHT_COORDS[pcMatch[1]];
+      // 1. Exact outward postcode (e.g. TW4, RH14, BT34, K45)
+      const pcFull = clean.match(/\b([A-Z]{1,2}\d{1,2})\b/);
+      if (pcFull && FREIGHT_COORDS[pcFull[1]]) return FREIGHT_COORDS[pcFull[1]];
+
+      // 2. Town / city name match
       for (const [key, coords] of Object.entries(FREIGHT_COORDS)) {
-        if (clean.includes(key)) return coords;
+        if (key.length > 2 && clean.includes(key)) return coords;
       }
 
-      // 2. Check cached live lookups
+      // 3. Broad UK postcode area prefix (e.g. TW4 6HB -> TW)
+      const pcArea = clean.match(/\b([A-Z]{1,2})\d{1,2}\s*\d[A-Z]{2}\b/);
+      if (pcArea && FREIGHT_COORDS[pcArea[1]]) return FREIGHT_COORDS[pcArea[1]];
+
+      // 4. Cached live lookups
       if (geocodeCache[clean]) return geocodeCache[clean];
 
-      // 3. Queue background lookup for UK/Ireland town/postcode
-      if (!pendingGeocodes.has(clean)) {
+      // 5. Queue background lookup when hosted on GitHub Pages
+      if (!pendingGeocodes.has(clean) && window.location.protocol.startsWith('http')) {
         pendingGeocodes.add(clean);
         const countrySuffix = regionHint === 'IRL' ? 'Ireland' : 'United Kingdom';
         fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=gb,ie&q=${encodeURIComponent(clean + ', ' + countrySuffix)}`)
@@ -714,7 +752,39 @@ function doPost(e) {
       return null;
     }
 
-    function initOrRefreshMap() {
+    function createSeaFerryMarker(p1, p2, regionColor) {
+      // Check if leg crosses the Irish Sea (~ -5.4 deg longitude)
+      const crossesSea = (p1[1] > -5.3 && p2[1] < -5.6) || (p1[1] < -5.6 && p2[1] > -5.3);
+      if (!crossesSea) return null;
+
+      const midLat = (p1[0] + p2[0]) / 2;
+      const midLng = (p1[1] + p2[1]) / 2;
+
+      const dx = (p2[1] - p1[1]) * Math.cos((midLat * Math.PI) / 180);
+      const dy = p2[0] - p1[0];
+      let angleDeg = Math.round((-Math.atan2(dy, dx) * 180) / Math.PI);
+
+      // Keep the ferry upright when heading westbound (UK -> IRL)
+      const isWestbound = dx < 0;
+      if (isWestbound) angleDeg += 180;
+      const badgeContent = isWestbound
+        ? `<span style="font-size: 10px; line-height: 1;">◂</span><span>⛴</span>`
+        : `<span>⛴</span><span style="font-size: 10px; line-height: 1;">▸</span>`;
+
+      const icon = L.divIcon({
+        className: 'sea-ferry-icon',
+        iconSize: [38, 22],
+        iconAnchor: [19, 11],
+        html: `
+          <div style="transform: rotate(${angleDeg}deg); background: ${regionColor}; color: #fff; border: 2px solid #fff; border-radius: 999px; width: 38px; height: 22px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(15,23,42,0.35);">
+            ${badgeContent}
+          </div>
+        `
+      });
+
+      return L.marker([midLat, midLng], { icon, interactive: false });
+    }
+	function initOrRefreshMap() {
       if (typeof L === 'undefined') return;
       if (!leafletMap) {
         const ukIrlBounds = L.latLngBounds([49.2, -11.2], [60.9, 2.2]);
@@ -737,7 +807,6 @@ function doPost(e) {
       focusedMapLoadId = focusedMapLoadId === String(id) ? null : String(id);
       renderSplitMap();
     }
-
     function highlightLoadOnMap(id) {
       const targetId = id ? String(id) : null;
       Object.entries(mapLayersByLoad).forEach(([loadId, entry]) => {
@@ -746,15 +815,19 @@ function doPost(e) {
         if (entry.line) {
           entry.line.setStyle({
             weight: isHot ? 5 : (focusedMapLoadId ? 3.5 : 2.5),
-            opacity: isHot ? 1 : (isDim ? 0.2 : 0.65),
+            opacity: isHot ? 1 : (isDim ? 0.18 : 0.65),
             dashArray: isHot ? null : '6, 6'
           });
           if (isHot) entry.line.bringToFront();
         }
         entry.markers.forEach(m => {
           m.setRadius(isHot ? 11 : 8);
-          m.setStyle({ fillOpacity: isHot ? 1 : (isDim ? 0.3 : 0.95) });
+          m.setStyle({ fillOpacity: isHot ? 1 : (isDim ? 0.25 : 0.95) });
           if (isHot) m.bringToFront();
+        });
+        entry.ferries.forEach(f => {
+          f.setOpacity(isHot ? 1 : (isDim ? 0.25 : 0.95));
+          f.setZIndexOffset(isHot ? 1000 : 0);
         });
       });
     }
@@ -772,10 +845,11 @@ function doPost(e) {
 
       toPlot.forEach(l => {
         const reg = l.region || detectOriginRegion(l.origin);
-        const origStops = cleanLocationText(l.origin).split(/\s*\+\s*/).filter(Boolean);
-        const destStops = cleanLocationText(l.destination).split(/\s*\+\s*/).filter(Boolean);
+        const routeColor = reg === 'IRL' ? '#059669' : '#2563eb';
+        const origStops = splitRouteStops(l.origin);
+        const destStops = splitRouteStops(l.destination);
         const routePoints = [];
-        const entry = { markers: [], line: null };
+        const entry = { markers: [], line: null, ferries: [] };
 
         origStops.forEach((stop, i) => {
           const coords = lookupLocationLatLng(stop, reg);
@@ -803,11 +877,19 @@ function doPost(e) {
 
         if (routePoints.length >= 2) {
           entry.line = L.polyline(routePoints, {
-            color: reg === 'IRL' ? '#059669' : '#2563eb',
+            color: routeColor,
             weight: focusedMapLoadId ? 3.5 : 2.5,
             opacity: focusedMapLoadId ? 0.9 : 0.65,
             dashArray: '6, 6'
           }).addTo(mapLayerGroup);
+
+          for (let i = 0; i < routePoints.length - 1; i++) {
+            const ferry = createSeaFerryMarker(routePoints[i], routePoints[i + 1], routeColor);
+            if (ferry) {
+              ferry.addTo(mapLayerGroup);
+              entry.ferries.push(ferry);
+            }
+          }
         }
 
         if (entry.markers.length > 0) {
@@ -837,9 +919,13 @@ function doPost(e) {
         listEl.innerHTML = filtered.length > 0
           ? filtered.map(l => {
               const reg = l.region || detectOriginRegion(l.origin);
-              const origMapped = cleanLocationText(l.origin).split(/\s*\+\s*/).some(s => Boolean(lookupLocationLatLng(s, reg)));
-              const destMapped = cleanLocationText(l.destination).split(/\s*\+\s*/).some(s => Boolean(lookupLocationLatLng(s, reg === 'UK' ? 'IRL' : 'UK')));
-              const isMapped = origMapped || destMapped;
+              const origStops = splitRouteStops(l.origin);
+              const destStops = splitRouteStops(l.destination);
+              const origMappedCount = origStops.filter(s => Boolean(lookupLocationLatLng(s, reg))).length;
+              const destMappedCount = destStops.filter(s => Boolean(lookupLocationLatLng(s, reg === 'UK' ? 'IRL' : 'UK'))).length;
+              const totalStops = origStops.length + destStops.length;
+              const totalMapped = origMappedCount + destMappedCount;
+              const isFull = totalMapped === totalStops && totalStops > 0;
               const isFocused = String(l.id) === focusedMapLoadId;
 
               return `
@@ -847,9 +933,9 @@ function doPost(e) {
                      onmouseleave="highlightLoadOnMap(null)"
                      class="rounded-xl transition ${isFocused ? 'ring-2 ring-blue-500' : ''}">
                   <div class="flex items-center justify-between px-3 py-1 bg-slate-50 border-x border-t border-slate-200 rounded-t-xl">
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${isMapped ? 'text-emerald-700' : 'text-amber-700'}">
-                      <span class="w-2 h-2 rounded-full ${isMapped ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
-                      ${isMapped ? (origMapped && destMapped ? 'Plotted on Map' : 'Partial Pin') : 'Town Unmapped'}
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold ${isFull ? 'text-emerald-700' : (totalMapped > 0 ? 'text-blue-700' : 'text-amber-700')}">
+                      <span class="w-2 h-2 rounded-full ${isFull ? 'bg-emerald-500' : (totalMapped > 0 ? 'bg-blue-500' : 'bg-amber-400')}"></span>
+                      ${isFull ? `All ${totalStops} Stops Plotted` : (totalMapped > 0 ? `${totalMapped}/${totalStops} Stops Plotted` : 'Town Unmapped')}
                     </span>
                     <button type="button" onclick="focusLoadOnMap('${l.id}')" class="text-[11px] font-semibold text-blue-600 hover:underline">
                       ${isFocused ? 'Show All' : 'Zoom to Route'}
@@ -870,78 +956,62 @@ function doPost(e) {
       if (load) window.open(buildGmailSearchUrl(load), '_blank');
     }
 
-    // --- VIEW 3: RAW DATA TABLE ---
-    function renderTable() {
-      const tbody = document.getElementById('loadsTableBody');
-      const filtered = getFilteredSortedLoads();
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 text-sm">No backup loads match your filter.</td></tr>`;
-        return;
-      }
+    // --- VIEW 3: QUOTES & RATE REQUESTS ---
+ function renderQuotes() {
+   const tbody = document.getElementById('loadsTableBody');
+   const filtered = getFilteredSortedLoads('Quote');
+   if (filtered.length === 0) {
+     tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">No pending quotes match your filter.</td></tr>`;
+     return;
+   }
 
-      tbody.innerHTML = filtered.map(l => {
-        const badgeStyles = {
-          'Available': 'bg-emerald-50 text-emerald-700 border-emerald-200',
-          'Claimed': 'bg-blue-50 text-blue-700 border-blue-200',
-          'Expired': 'bg-slate-100 text-slate-500 border-slate-200'
-        }[l.status] || 'bg-slate-100 text-slate-700';
+   tbody.innerHTML = filtered.map(l => {
+     const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC'));
+     const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
+     const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
+     const cleanOrig = cleanLocationText(l.origin);
+     const cleanDest = cleanLocationText(l.destination);
+     const reg = l.region || detectOriginRegion(cleanOrig);
 
-        const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC'));
-        const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
-        const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
-        const cleanOrig = cleanLocationText(l.origin);
-        const cleanDest = cleanLocationText(l.destination);
-        const reg = l.region || detectOriginRegion(cleanOrig);
-        const isMapChecked = mapSelectedIds.has(String(l.id));
-
-        return `
-          <tr onclick="openDetailsDrawer('${l.id}')" class="hover:bg-blue-50/40 transition cursor-pointer">
-            <td class="px-3 py-3.5 text-center align-top" onclick="event.stopPropagation()">
-              <input type="checkbox" ${isMapChecked ? 'checked' : ''} ${l.status !== 'Available' ? 'disabled' : ''}
-                     onchange="toggleMapSelection('${l.id}', this.checked)"
-                     class="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer" />
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="font-semibold text-slate-900 text-xs">Col: ${escapeHtml(colDate)}</div>
-              ${delDate ? `<div class="text-[11px] text-slate-500 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
-              <div class="flex gap-1 mt-1">
-                ${l.isHaz ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">HAZ</span>` : ''}
-                ${l.isLtdQty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">LQ</span>` : ''}
-              </div>
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="font-semibold text-slate-900 text-xs">${escapeHtml(l.customer)}</div>
-              <div class="text-[11px] text-slate-400">Offer: ${escapeHtml(offerDt)}</div>
-              ${l.mailSubject ? `<div class="text-[11px] text-blue-700 truncate max-w-[220px] mt-0.5">${escapeHtml(l.mailSubject)}</div>` : ''}
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-medium text-slate-800">${escapeHtml(cleanOrig)}</span>
-                <button type="button" onclick="event.stopPropagation(); toggleRegion('${l.id}')"
-                        class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${reg === 'IRL' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200'}">
-                  ${reg}
-                </button>
-              </div>
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="text-xs font-medium text-slate-800">${escapeHtml(cleanDest)}</div>
-            </td>
-            <td class="px-3 py-3.5 align-top">
-              <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${badgeStyles}">${escapeHtml(l.status)}</span>
-            </td>
-            <td class="px-4 py-3.5 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openLoadEmail('${l.id}')" class="px-2 py-1 border border-slate-200 hover:bg-blue-50 text-slate-700 rounded-lg text-xs font-medium">Mail</button>
-                ${l.status === 'Available' ? `
-                  <button onclick="updateStatus('${l.id}', 'Claimed')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium">Claim</button>` : `
-                  <button onclick="updateStatus('${l.id}', 'Available')" class="px-2 py-1 border border-slate-200 text-slate-600 rounded-lg text-xs">Reopen</button>`}
-                <button onclick="deleteLoad('${l.id}')" class="px-1.5 py-1 text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-              </div>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
+     return `
+       <tr onclick="openDetailsDrawer('${l.id}')" class="hover:bg-amber-50/40 transition cursor-pointer">
+         <td class="px-4 py-3.5 align-top">
+           <div class="font-semibold text-slate-900 text-xs">Col: ${escapeHtml(colDate)}</div>
+           ${delDate ? `<div class="text-[11px] text-slate-500 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
+           <div class="flex gap-1 mt-1">
+             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">QUOTE</span>
+             ${l.isHaz ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">HAZ</span>` : ''}
+             ${l.isLtdQty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">LQ</span>` : ''}
+           </div>
+         </td>
+         <td class="px-4 py-3.5 align-top">
+           <div class="font-semibold text-slate-900 text-xs">${escapeHtml(l.customer)}</div>
+           <div class="text-[11px] text-slate-400">Quoted: ${escapeHtml(offerDt)}</div>
+           ${l.mailSubject ? `<div class="text-[11px] text-blue-700 truncate max-w-[240px] mt-0.5">${escapeHtml(l.mailSubject)}</div>` : ''}
+         </td>
+         <td class="px-4 py-3.5 align-top">
+           <div class="flex items-center gap-1.5 flex-wrap">
+             <span class="text-xs font-medium text-slate-800">${escapeHtml(cleanOrig)}</span>
+             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${reg === 'IRL' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200'}">${reg}</span>
+           </div>
+         </td>
+         <td class="px-4 py-3.5 align-top">
+           <div class="text-xs font-medium text-slate-800">${escapeHtml(cleanDest)}</div>
+         </td>
+         <td class="px-4 py-3.5 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
+           <div class="inline-flex items-center gap-1.5">
+             <button onclick="openLoadEmail('${l.id}')" class="px-2.5 py-1 border border-slate-200 hover:bg-blue-50 text-slate-700 rounded-lg text-xs font-medium">Mail</button>
+             <button onclick="updateStatus('${l.id}', 'Available')" title="Move into Swimlanes & Split Map"
+                     class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">
+               &rarr; Booked
+             </button>
+             <button onclick="deleteLoad('${l.id}')" class="px-1.5 py-1 text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
+           </div>
+         </td>
+       </tr>`;
+   }).join('');
+ }
+            
     // --- CLICK-TO-OPEN LOAD DETAILS & EMAIL RECALL DRAWER ---
     function openDetailsDrawer(id) {
       const l = loads.find(x => String(x.id) === String(id));
@@ -1164,18 +1234,21 @@ function doPost(e) {
     }
 
     function updateStagedSummary() {
-      const activeCount = stagedLoads.filter(l => l.selected && (getJoinedOrigins(l) || getJoinedDestinations(l))).length;
-      const badge = document.getElementById('parseBadge');
-      const btnLabel = document.getElementById('submitBtnLabel');
-      if (activeCount > 0) {
-        badge.textContent = `${activeCount} Load${activeCount > 1 ? 's' : ''} Ready`;
-        badge.classList.remove('hidden');
-        btnLabel.textContent = `+ Add ${activeCount} Load${activeCount > 1 ? 's' : ''} to Board`;
-      } else {
-        badge.classList.add('hidden');
-        btnLabel.textContent = '+ Add Load to Board';
-      }
-    }
+   const activeCount = stagedLoads.filter(l => l.selected && (getJoinedOrigins(l) || getJoinedDestinations(l))).length;
+   const badge = document.getElementById('parseBadge');
+   const btnLabel = document.getElementById('submitBtnLabel');
+   const quoteLabel = document.getElementById('quoteBtnLabel');
+   if (activeCount > 0) {
+     badge.textContent = `${activeCount} Offer${activeCount > 1 ? 's' : ''} Ready`;
+     badge.classList.remove('hidden');
+     btnLabel.textContent = `+ Availability (${activeCount})`;
+     if (quoteLabel) quoteLabel.textContent = `+ Quote (${activeCount})`;
+   } else {
+     badge.classList.add('hidden');
+     btnLabel.textContent = '+ Availability';
+     if (quoteLabel) quoteLabel.textContent = '+ Save Quote';
+   }
+ }
 
     function renderStagedLoads() {
       const container = document.getElementById('stagedLoadsContainer');
@@ -1277,44 +1350,46 @@ function doPost(e) {
       resetStagedLoads();
     }
 
-    async function commitStagedLoads() {
-      const customer = document.getElementById('fieldCustomer').value.trim();
-      const offerDate = document.getElementById('fieldOfferDate').value.trim() || getCurrentFormattedTimestamp();
-      const mailSubject = document.getElementById('fieldMailSubject').value.trim();
-      const mailMsgId = document.getElementById('fieldMailMsgId').value.trim();
-      const rawTextFallback = document.getElementById('rawEmailInput').value.trim();
-      const savedNotes = (latestExtractedRawBody || rawTextFallback).slice(0, 1500);
+    async function commitStagedLoads(targetStatus = 'Available') {
+   const customer = document.getElementById('fieldCustomer').value.trim();
+   const offerDate = document.getElementById('fieldOfferDate').value.trim() || getCurrentFormattedTimestamp();
+   const mailSubject = document.getElementById('fieldMailSubject').value.trim();
+   const mailMsgId = document.getElementById('fieldMailMsgId').value.trim();
+   const rawTextFallback = document.getElementById('rawEmailInput').value.trim();
+   const savedNotes = (latestExtractedRawBody || rawTextFallback).slice(0, 1500);
 
-      if (!customer) { showToast('Please enter the Customer first.'); document.getElementById('fieldCustomer').focus(); return; }
-      const toAdd = stagedLoads.filter(l => l.selected && getJoinedOrigins(l) && getJoinedDestinations(l));
-      if (toAdd.length === 0) { showToast('No new offers selected.'); return; }
+   if (!customer) { showToast('Please enter the Customer first.'); document.getElementById('fieldCustomer').focus(); return; }
+   const toAdd = stagedLoads.filter(l => l.selected && getJoinedOrigins(l) && getJoinedDestinations(l));
+   if (toAdd.length === 0) { showToast('No new offers selected.'); return; }
 
-      const newRecords = toAdd.map((item, i) => {
-        const joinedOrig = getJoinedOrigins(item);
-        const joinedDest = getJoinedDestinations(item);
-        const rec = {
-          id: `${Date.now()}-${i}`, customer, offerDate, origin: joinedOrig, destination: joinedDest,
-          collectionDate: item.collectionDate.trim() || 'Open / TBC', deliveryDate: item.deliveryDate.trim() || '',
-          isHaz: Boolean(item.isHaz), isLtdQty: Boolean(item.isLtdQty), status: 'Available',
-          region: item.region || detectOriginRegion(joinedOrig), mailSubject, mailMsgId, rawNotes: savedNotes
-        };
-        if (isNextWorkingDayLoad(rec)) mapSelectedIds.add(String(rec.id));
-        return rec;
-      });
+   const newRecords = toAdd.map((item, i) => {
+     const joinedOrig = getJoinedOrigins(item);
+     const joinedDest = getJoinedDestinations(item);
+     const rec = {
+       id: `${Date.now()}-${i}`, customer, offerDate, origin: joinedOrig, destination: joinedDest,
+       collectionDate: item.collectionDate.trim() || 'Open / TBC', deliveryDate: item.deliveryDate.trim() || '',
+       isHaz: Boolean(item.isHaz), isLtdQty: Boolean(item.isLtdQty), status: targetStatus,
+       region: item.region || detectOriginRegion(joinedOrig), mailSubject, mailMsgId, rawNotes: savedNotes
+     };
+     if (targetStatus === 'Available' && isNextWorkingDayLoad(rec)) mapSelectedIds.add(String(rec.id));
+     return rec;
+   });
 
-      loads.unshift(...newRecords);
-      lastBoardSnapshot = JSON.stringify(loads);
-      saveLocal();
-      renderActiveView();
-      clearIntake();
-      showToast(`Added ${newRecords.length} load${newRecords.length > 1 ? 's' : ''} to board!`);
+   loads.unshift(...newRecords);
+   lastBoardSnapshot = JSON.stringify(loads);
+   saveLocal();
+   renderActiveView();
+   clearIntake();
+   showToast(targetStatus === 'Quote'
+     ? `Saved ${newRecords.length} quote${newRecords.length > 1 ? 's' : ''} to Quotes tab!`
+     : `Added ${newRecords.length} load${newRecords.length > 1 ? 's' : ''} to Availability!`);
 
-      if (webhookUrl) {
-        try {
-          await fetch(webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', loads: newRecords }) });
-        } catch (err) {}
-      }
-    }
+   if (webhookUrl) {
+     try {
+       await fetch(webhookUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', loads: newRecords }) });
+     } catch (err) {}
+   }
+ }
 
     function parseQuickPhoneLine() {
       const input = document.getElementById('quickLineInput');
@@ -1498,9 +1573,11 @@ function doPost(e) {
         btn.disabled = false; label.textContent = 'Extract Loads';
       }
     }
-
     function buildGmailSearchUrl(load) {
-      let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
+   if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
+     return String(load.mailMsgId).trim();
+   }
+   let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
       if (rawPath.includes('mail.google.com/mail/')) {
         rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
       }
