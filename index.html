@@ -1574,10 +1574,20 @@ function splitRouteStops(stopsStr) {
       }
     }
     function buildGmailSearchUrl(load) {
-   if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
-     return String(load.mailMsgId).trim();
-   }
-   let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
+      if (load.mailMsgId && /^https:\/\/mail\.google\.com\//i.test(String(load.mailMsgId).trim())) {
+        const savedUrl = String(load.mailMsgId).trim();
+        try {
+          const u = new URL(savedUrl);
+          const th = u.searchParams.get('th');
+          if (th) {
+            const base = `${u.origin}${u.pathname.replace(/\/popout\/?$/, '/')}`;
+            const threadId = decodeURIComponent(th).replace(/^#/, '').split('|')[0];
+            return `${base}#all/${threadId}`;
+          }
+        } catch (e) {}
+        return savedUrl;
+      }
+      let rawPath = String(gmailUserIndex || 'u/0').trim().replace(/^\/+|\/+$/g, '');
       if (rawPath.includes('mail.google.com/mail/')) {
         rawPath = rawPath.split('mail.google.com/mail/')[1].split('/#')[0];
       }
