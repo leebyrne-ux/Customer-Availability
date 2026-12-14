@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backup Customer Loads — Visual Dispatch Board</title>
+  <title>Customer Availabilty & Quotes — Visual Dispatch Board</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -25,7 +25,7 @@
           <i data-lucide="truck" class="w-5 h-5 text-white"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">Backup Customer Loads</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Customer Availabilty & Quotes</h1>
           <p class="text-[11px] text-slate-400">Swimlanes · Split-Map · Quotes & Recall Drawer</p>
         </div>
       </div>
@@ -575,6 +575,26 @@ function doPost(e) {
       `).join('');
     }
 
+    function getLoadSignature(origin, destination, collectionDate, offerDate) {
+      const normOrig = cleanLocationText(origin).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const normDest = cleanLocationText(destination).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!normOrig || !normDest) return '';
+      const colRaw = String(collectionDate || '').trim();
+      const ms = parseFreightDateMs(colRaw, offerDate);
+      const normDate = ms !== null ? String(ms) : colRaw.toLowerCase().replace(/[^a-z0-9]/g, '');
+      return `${normOrig}|${normDest}|${normDate}`;
+    }
+
+    function isLoadDuplicateOnBoard(load) {
+      const sig = getLoadSignature(load.origin, load.destination, load.collectionDate || load.requestedDate, load.offerDate);
+      if (!sig) return false;
+      return loads.some(other =>
+        String(other.id) !== String(load.id) &&
+        (other.status === 'Available' || other.status === 'Quote') &&
+        getLoadSignature(other.origin, other.destination, other.collectionDate || other.requestedDate, other.offerDate) === sig
+      );
+    }
+
     function renderVisualLoadCard(l) {
       const reg = l.region || detectOriginRegion(l.origin);
       const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
@@ -583,16 +603,18 @@ function doPost(e) {
       const destStops = splitRouteStops(l.destination);
       const isMulti = origStops.length > 1 || destStops.length > 1;
       const isMapChecked = mapSelectedIds.has(String(l.id));
+      const isDup = isLoadDuplicateOnBoard(l);
 
       return `
         <div onclick="openDetailsDrawer('${l.id}')"
              title="Click card to view full email notes or edit route"
-             class="group bg-white rounded-xl border border-slate-200/90 hover:border-blue-400 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
+             class="group bg-white rounded-xl border ${isDup ? 'border-amber-400' : 'border-slate-200/90'} hover:border-blue-400 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
           <div class="px-3 py-2 ${reg === 'IRL' ? 'bg-emerald-50/80 border-b border-emerald-100' : 'bg-blue-50/80 border-b border-blue-100'} flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${reg === 'IRL' ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}">${reg}</span>
               <span class="text-xs font-bold text-slate-900">${escapeHtml(colDate)}</span>
               ${isMulti ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">${origStops.length}C / ${destStops.length}D</span>` : ''}
+              ${isDup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">DUPLICATE</span>` : ''}
             </div>
             <input type="checkbox" ${isMapChecked ? 'checked' : ''}
                    onclick="event.stopPropagation(); toggleMapSelection('${l.id}', this.checked)"
@@ -924,15 +946,20 @@ function doPost(e) {
         const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
         const cleanOrig = cleanLocationText(l.origin);
         const cleanDest = cleanLocationText(l.destination);
+        const destStops = splitRouteStops(cleanDest);
+        const isMultiDest = destStops.length > 1;
         const reg = l.region || detectOriginRegion(cleanOrig);
+        const isDup = isLoadDuplicateOnBoard(l);
 
         return `
-          <tr onclick="openDetailsDrawer('${l.id}')" class="hover:bg-amber-50/40 transition cursor-pointer">
+          <tr onclick="openDetailsDrawer('${l.id}')" class="hover:bg-amber-50/40 transition cursor-pointer ${isDup ? 'bg-rose-50/30' : ''}">
             <td class="px-4 py-3.5 align-top">
-              <div class="font-semibold text-slate-900 text-xs">Col: ${escapeHtml(colDate)}</div>
+              <div class="font-semibold text-slate-900 text-xs">Target: ${escapeHtml(colDate)}</div>
               ${delDate ? `<div class="text-[11px] text-slate-500 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
-              <div class="flex gap-1 mt-1">
+              <div class="flex gap-1 mt-1 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">QUOTE</span>
+                ${isMultiDest ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">MULTI-DEST (${destStops.length})</span>` : ''}
+                ${isDup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">DUPLICATE</span>` : ''}
                 ${l.isHaz ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">HAZ</span>` : ''}
                 ${l.isLtdQty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">LQ</span>` : ''}
               </div>
@@ -949,7 +976,7 @@ function doPost(e) {
               </div>
             </td>
             <td class="px-4 py-3.5 align-top">
-              <div class="text-xs font-medium text-slate-800">${escapeHtml(cleanDest)}</div>
+              <div class="space-y-0.5">${renderStopListHtml(cleanDest, 'delivery')}</div>
             </td>
             <td class="px-4 py-3.5 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
               <div class="inline-flex items-center gap-1.5">
@@ -1139,38 +1166,6 @@ function doPost(e) {
       document.getElementById('manNotes').value = '';
     }
 
-    function parseQuickPhoneLine() {
-      const input = document.getElementById('quickLineInput');
-      const raw = input.value.trim();
-      if (!raw) return;
-
-      const parts = raw.split(/\s*\|\s*/);
-      const cust = parts.length >= 2 ? parts[0].trim() : '';
-      const routePart = parts.length >= 2 ? parts[1].trim() : raw;
-      const datePart = parts[2] ? parts[2].trim() : '';
-      const extraPart = parts.slice(3).join(' ');
-
-      const routeMatch = routePart.match(/^(.+?)\s*(?:->|→|–|—|-|\bto\b)\s*(.+)$/i);
-      const origStr = cleanLocationText(routeMatch ? routeMatch[1] : routePart);
-      const destStr = cleanLocationText(routeMatch ? routeMatch[2] : '');
-
-      const flags = detectHazFlags(`${datePart} ${extraPart} ${raw}`);
-      const cleanDate = datePart.replace(/\b(?:non[\s-]*haz|haz|adr|lq|ltd\s*qty)\b/gi, '').trim();
-      const refText = extraPart.replace(/\b(?:non[\s-]*haz|haz|adr|lq|ltd\s*qty)\b/gi, '').trim();
-
-      if (cust) document.getElementById('manCustomer').value = cust;
-      document.getElementById('manOrigin').value = origStr;
-      document.getElementById('manDest').value = destStr;
-      document.getElementById('manColDate').value = cleanDate || 'This Week';
-      document.getElementById('manRegion').value = detectOriginRegion(origStr);
-      document.getElementById('manHaz').checked = flags.isHaz;
-      document.getElementById('manLq').checked = flags.isLtdQty;
-      if (refText) document.getElementById('manNotes').value = refText;
-
-      input.value = '';
-      showToast('Filled fields — click + Availability or + Save Quote!');
-    }
-
     async function submitManualEntry(targetStatus = 'Available') {
       const customer = document.getElementById('manCustomer').value.trim();
       const origin = cleanLocationText(document.getElementById('manOrigin').value);
@@ -1183,6 +1178,16 @@ function doPost(e) {
 
       if (!customer) { showToast('Please enter the Customer.'); document.getElementById('manCustomer').focus(); return; }
       if (!origin || !destination) { showToast('Please enter Collection and Delivery.'); return; }
+
+      const newSig = getLoadSignature(origin, destination, collectionDate, getCurrentFormattedTimestamp());
+      const existingDup = loads.find(l =>
+        (l.status === 'Available' || l.status === 'Quote') &&
+        getLoadSignature(l.origin, l.destination, l.collectionDate || l.requestedDate, l.offerDate) === newSig
+      );
+      if (existingDup) {
+        const proceed = confirm(`A load from ${origin} to ${destination} (${collectionDate}) is already on the board under "${existingDup.customer}". Add anyway?`);
+        if (!proceed) return;
+      }
 
       const rec = {
         id: `${Date.now()}-0`,
@@ -1455,11 +1460,6 @@ function doPost(e) {
       }
       if (field === 'offerDate') return ((new Date(a.offerDate || a.emailTimestamp).getTime() || 0) - (new Date(b.offerDate || b.emailTimestamp).getTime() || 0)) * mult;
       return cleanLocationText(a[field] || '').toLowerCase().localeCompare(cleanLocationText(b[field] || '').toLowerCase(), undefined, { numeric: true, sensitivity: 'base' }) * mult;
-    }
-
-    function detectHazFlags(text) {
-      const cleaned = String(text || '').replace(/\bnon[\s-]*haz(?:ardous)?\b/gi, '');
-      return { isHaz: /\b(?:haz|hazardous|adr|dangerous\s+goods|dg\s+load)\b/i.test(cleaned), isLtdQty: /\b(?:ltd\s*qty|limited\s+quantit(?:y|ies)|lq\b)\b/i.test(cleaned) };
     }
 
     function exportCSV() {
