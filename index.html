@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Customer Availabilty & Quotes — Visual Dispatch Board</title>
+  <title>Customer Availability & Quotes — Visual Dispatch Board</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -25,8 +25,8 @@
           <i data-lucide="truck" class="w-5 h-5 text-white"></i>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">Customer Availabilty & Quotes</h1>
-          <p class="text-[11px] text-slate-400">Swimlanes · Split-Map · Quotes & Recall Drawer</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Customer Availability & Quotes</h1>
+          <p class="text-[11px] text-slate-400">Next Day & Chronological · Split-Map · Quotes & Recall Drawer</p>
         </div>
       </div>
 
@@ -34,8 +34,8 @@
       <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700" role="group">
         <button type="button" id="viewBtn-swimlanes" onclick="switchView('swimlanes')"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-xs">
-          <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
-          <span>Swimlanes</span>
+          <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
+          <span>Availability</span>
         </button>
         <button type="button" id="viewBtn-map" onclick="switchView('map')"
                 class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-300 hover:text-white">
@@ -109,8 +109,8 @@
             <input type="text" id="manColDate" placeholder="e.g. Thu 10 Dec or This Week"
                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-blue-900 focus:ring-2 focus:ring-blue-500 outline-none" />
             <div class="flex gap-1 mt-1.5 flex-wrap">
+              <button type="button" onclick="document.getElementById('manColDate').value='Tomorrow'" class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium border border-blue-200">Tomorrow</button>
               <button type="button" onclick="document.getElementById('manColDate').value='This Week'" class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200">This Week</button>
-              <button type="button" onclick="document.getElementById('manColDate').value='Thu / Fri'" class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200">Thu / Fri</button>
               <button type="button" onclick="document.getElementById('manColDate').value='Next Week'" class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-medium border border-purple-200">Next Week</button>
             </div>
           </div>
@@ -154,14 +154,14 @@
       </div>
     </section>
 
-    <!-- Right Column (8 cols): Visual Swimlanes / Split-Map / Quotes -->
+    <!-- Right Column (8 cols): Visual 2-Column Chronological Board / Split-Map / Quotes -->
     <section class="xl:col-span-8 space-y-4">
 
       <!-- Control & Map Push Bar -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
           <div class="relative flex-1 min-w-[200px]">
-            <input type="text" id="searchInput" oninput="renderActiveView()" placeholder="Filter customer, stops, postcodes, dates..."
+            <input type="text" id="searchInput" oninput="renderActiveView()" placeholder="Filter customer, stops, postcodes, dates, or team member (e.g. Lee)..."
                    class="w-full px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
           </div>
 
@@ -188,8 +188,8 @@
         </div>
       </div>
 
-      <!-- VIEW 1: DAY-BY-DAY DISPATCH SWIMLANES -->
-      <div id="view-swimlanes" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4 items-start"></div>
+      <!-- VIEW 1: 2-COLUMN CHRONOLOGICAL AVAILABILITY -->
+      <div id="view-swimlanes" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"></div>
 
       <!-- VIEW 2: EMBEDDED LIVE SPLIT-MAP -->
       <div id="view-map" class="hidden grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -206,33 +206,18 @@
         </div>
       </div>
 
-      <!-- VIEW 3: QUOTES & RATE REQUESTS -->
-      <div id="view-table" class="hidden bg-white rounded-2xl shadow-xs border border-slate-200/90 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <!-- VIEW 3: 2-COLUMN CHRONOLOGICAL QUOTES -->
+      <div id="view-table" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-slate-900">Pending Quotes & Rate Requests</h2>
-            <p class="text-xs text-slate-500">Click any quote to view original email notes, or promote it straight to Swimlanes when booked.</p>
+            <p class="text-[11px] text-slate-500">Next Day quotes on the left · Upcoming quotes sorted chronologically on the right. Click any card for email recall.</p>
           </div>
-          <select id="sortSelect" onchange="handleSortSelect(this.value)" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none">
-            <option value="offerDate:desc" selected>Quoted Date: Newest First</option>
-            <option value="collectionDate:asc">Collection Date: Soonest First</option>
-            <option value="customer:asc">Customer: A &rarr; Z</option>
-          </select>
+          <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+            Tip: Type a team member's name in the filter box to check who pushed quotes.
+          </span>
         </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-amber-50/70 text-slate-700 text-xs uppercase tracking-wider font-semibold select-none">
-              <tr>
-                <th onclick="toggleSort('collectionDate')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[21%]">Target Date</th>
-                <th onclick="toggleSort('customer')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[24%]">Customer & Subject</th>
-                <th onclick="toggleSort('origin')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[21%]">Loading Stops</th>
-                <th onclick="toggleSort('destination')" class="px-4 py-3 text-left cursor-pointer hover:bg-amber-100/60 w-[20%]">Delivery Stops</th>
-                <th class="px-4 py-3 text-right w-[14%]">Action</th>
-              </tr>
-            </thead>
-            <tbody id="loadsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
-          </table>
-        </div>
+        <div id="quotesSwimlanes" class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start"></div>
       </div>
 
     </section>
@@ -246,6 +231,7 @@
         <div class="flex items-center gap-2">
           <span id="drawerRegionBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">UK</span>
           <span id="drawerStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Available</span>
+          <span id="drawerAddedByBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40"></span>
         </div>
         <h3 id="drawerCustomerTitle" class="font-bold text-base mt-1">Load Details & Email Recall</h3>
       </div>
@@ -525,6 +511,12 @@ function doPost(e) {
       else renderQuotes();
     }
 
+    // --- ACCOUNTABILITY HELPER ---
+    function extractAddedBy(rawNotes) {
+      const match = String(rawNotes || '').match(/^AddedBy:\s*(.+)$/im);
+      return match ? match[1].trim() : '';
+    }
+
     function getFilteredSortedLoads(targetStatus = 'Available') {
       const query = document.getElementById('searchInput').value.toLowerCase();
       return loads
@@ -532,26 +524,42 @@ function doPost(e) {
           if (l.status !== targetStatus) return false;
           const colStr = formatCleanDateDisplay(l.collectionDate || l.requestedDate || '');
           const delStr = formatCleanDateDisplay(l.deliveryDate || '');
-          const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
+          const addedBy = extractAddedBy(l.rawNotes);
+          const text = `${l.customer} ${l.mailSubject || ''} ${l.rawNotes || ''} ${addedBy} ${l.origin} ${l.destination} ${colStr} ${delStr} ${l.isHaz ? 'haz' : ''} ${l.isLtdQty ? 'ltd qty' : ''}`.toLowerCase();
           return text.includes(query);
         })
-        .sort(compareLoads);
+        .sort(compareChronological);
     }
 
-    function classifyLoadSwimlane(load) {
+    // --- 2-COLUMN BUCKET CLASSIFICATION (Next Day / Immediate vs Upcoming Chronological) ---
+    function isNextDayOrImmediate(load) {
       const colStr = String(load.collectionDate || load.requestedDate || '').trim();
-      if (isNextWorkingDayLoad(load) || /\btomorrow\b/i.test(colStr)) return 'nextDay';
-      if (isFlexibleDateWindow(colStr) && !/next\s+week/i.test(colStr)) return 'flexible';
+      if (/\b(?:today|tomorrow|asap)\b/i.test(colStr)) return true;
       const ms = parseFreightDateMs(colStr, load.offerDate || load.emailTimestamp);
-      if (ms !== null) {
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const diffDays = Math.round((ms - todayStart) / 86400000);
-        if (diffDays <= 1) return 'nextDay';
-        if (diffDays <= 6) return 'thisWeek';
-        return 'nextWeek';
+      if (ms === null) return false;
+      const nwd = getNextWorkingDay();
+      const endOfNwd = new Date(nwd.getFullYear(), nwd.getMonth(), nwd.getDate(), 23, 59, 59).getTime();
+      return ms <= endOfNwd;
+    }
+
+    function compareChronological(a, b) {
+      const colA = a.collectionDate || a.requestedDate || '';
+      const colB = b.collectionDate || b.requestedDate || '';
+      const msA = parseFreightDateMs(colA, a.offerDate || a.emailTimestamp);
+      const msB = parseFreightDateMs(colB, b.offerDate || b.emailTimestamp);
+
+      if (msA !== null && msB !== null) {
+        if (msA !== msB) return msA - msB;
+        return String(a.customer).localeCompare(String(b.customer));
       }
-      return 'nextWeek';
+      if (msA !== null) return -1;
+      if (msB !== null) return 1;
+
+      // Both are non-date windows: put "This Week" before "Next Week" before "Open / TBC"
+      const rank = s => /this\s+week|thu\s*\/\s*fri/i.test(s) ? 1 : (/next\s+week/i.test(s) ? 2 : 3);
+      const rA = rank(colA), rB = rank(colB);
+      if (rA !== rB) return rA - rB;
+      return String(colA).localeCompare(String(colB));
     }
 
     function splitRouteStops(stopsStr) {
@@ -595,7 +603,7 @@ function doPost(e) {
       );
     }
 
-    function renderVisualLoadCard(l) {
+    function renderVisualLoadCard(l, isQuoteCard = false) {
       const reg = l.region || detectOriginRegion(l.origin);
       const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC').replace(/\s*\(Rate Request\)/i, ''));
       const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
@@ -604,22 +612,32 @@ function doPost(e) {
       const isMulti = origStops.length > 1 || destStops.length > 1;
       const isMapChecked = mapSelectedIds.has(String(l.id));
       const isDup = isLoadDuplicateOnBoard(l);
+      const addedBy = extractAddedBy(l.rawNotes);
+
+      const headerBg = isQuoteCard
+        ? 'bg-amber-50/90 border-b border-amber-200/80'
+        : (reg === 'IRL' ? 'bg-emerald-50/80 border-b border-emerald-100' : 'bg-blue-50/80 border-b border-blue-100');
 
       return `
         <div onclick="openDetailsDrawer('${l.id}')"
              title="Click card to view full email notes or edit route"
              class="group bg-white rounded-xl border ${isDup ? 'border-amber-400' : 'border-slate-200/90'} hover:border-blue-400 shadow-2xs hover:shadow-md transition cursor-pointer overflow-hidden">
-          <div class="px-3 py-2 ${reg === 'IRL' ? 'bg-emerald-50/80 border-b border-emerald-100' : 'bg-blue-50/80 border-b border-blue-100'} flex items-center justify-between gap-2">
+          <div class="px-3 py-2 ${headerBg} flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${reg === 'IRL' ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}">${reg}</span>
+              ${isQuoteCard ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950">QUOTE</span>` : ''}
               <span class="text-xs font-bold text-slate-900">${escapeHtml(colDate)}</span>
               ${isMulti ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">${origStops.length}C / ${destStops.length}D</span>` : ''}
-              ${isDup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">DUPLICATE</span>` : ''}
+              ${isDup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">DUPLICATE</span>` : ''}
             </div>
-            <input type="checkbox" ${isMapChecked ? 'checked' : ''}
-                   onclick="event.stopPropagation(); toggleMapSelection('${l.id}', this.checked)"
-                   title="Include in UK/IRL Map Push"
-                   class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 cursor-pointer" />
+            <div class="flex items-center gap-2 shrink-0">
+              ${addedBy ? `<span title="Pushed to board by ${escapeHtml(addedBy)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">By: ${escapeHtml(addedBy)}</span>` : ''}
+              ${!isQuoteCard ? `
+                <input type="checkbox" ${isMapChecked ? 'checked' : ''}
+                       onclick="event.stopPropagation(); toggleMapSelection('${l.id}', this.checked)"
+                       title="Include in UK/IRL Map Push"
+                       class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 cursor-pointer" />` : ''}
+            </div>
           </div>
 
           <div class="p-3 space-y-2">
@@ -647,41 +665,120 @@ function doPost(e) {
                       class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-600 hover:text-blue-700 text-[11px] font-semibold transition">
                 Mail
               </button>
-              <button type="button" onclick="updateStatus('${l.id}', 'Claimed')"
-                      title="Clear load off board"
-                      class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
-                ✓ Done
-              </button>
+              <div class="flex items-center gap-1.5">
+                ${isQuoteCard ? `
+                  <button type="button" onclick="updateStatus('${l.id}', 'Available')"
+                          title="Move quote to Availability board"
+                          class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold transition">
+                    &rarr; Booked
+                  </button>
+                  <button type="button" onclick="deleteLoad('${l.id}')"
+                          title="Remove quote"
+                          class="px-2 py-1 rounded-lg border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-slate-400 hover:text-rose-600 text-[11px] font-bold transition">
+                    ✕
+                  </button>
+                ` : `
+                  <button type="button" onclick="updateStatus('${l.id}', 'Claimed')"
+                          title="Clear load off board"
+                          class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
+                    ✓ Done
+                  </button>
+                `}
+              </div>
             </div>
           </div>
         </div>
       `;
     }
 
+    // --- VIEW 1: 2-COLUMN CHRONOLOGICAL SWIMLANES ---
     function renderSwimlanes() {
       const container = document.getElementById('view-swimlanes');
-      const filtered = getFilteredSortedLoads();
-      const lanes = [
-        { key: 'nextDay', title: 'Next Working Day', subtitle: document.getElementById('nextWorkingDayShort').textContent, accent: 'border-t-blue-600', items: [] },
-        { key: 'thisWeek', title: 'Rest of This Week', subtitle: 'Confirmed dates', accent: 'border-t-emerald-600', items: [] },
-        { key: 'flexible', title: 'Flexible / Windows', subtitle: 'This week · Thu/Fri', accent: 'border-t-purple-600', items: [] },
-        { key: 'nextWeek', title: 'Next Week / Open', subtitle: 'Forward planning', accent: 'border-t-slate-500', items: [] }
-      ];
+      const filtered = getFilteredSortedLoads('Available');
+      const nextDayItems = [];
+      const upcomingItems = [];
+
       filtered.forEach(l => {
-        const bucket = classifyLoadSwimlane(l);
-        (lanes.find(x => x.key === bucket) || lanes[3]).items.push(l);
+        if (isNextDayOrImmediate(l)) nextDayItems.push(l);
+        else upcomingItems.push(l);
       });
+
+      const nwdLabel = document.getElementById('nextWorkingDayShort').textContent;
+      const lanes = [
+        {
+          title: 'Next Day / Immediate',
+          subtitle: `Today & Next Working Day (${nwdLabel})`,
+          accent: 'border-t-blue-600',
+          items: nextDayItems
+        },
+        {
+          title: 'Upcoming (Chronological)',
+          subtitle: '2+ days out · Sorted earliest to latest',
+          accent: 'border-t-emerald-600',
+          items: upcomingItems
+        }
+      ];
+
       container.innerHTML = lanes.map(lane => `
-        <div class="bg-slate-200/60 rounded-2xl p-3 border border-slate-200/80 border-t-4 ${lane.accent} min-h-[540px]">
+        <div class="bg-slate-200/60 rounded-2xl p-3.5 border border-slate-200/80 border-t-4 ${lane.accent} min-h-[540px]">
           <div class="flex items-center justify-between mb-3 px-1">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">${lane.title}</h3>
               <p class="text-[11px] text-slate-500">${lane.subtitle}</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 shadow-2xs">${lane.items.length}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 shadow-2xs">${lane.items.length}</span>
           </div>
           <div class="space-y-3">
-            ${lane.items.length > 0 ? lane.items.map(l => renderVisualLoadCard(l)).join('') : `<div class="text-center py-10 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">No loads in this window</div>`}
+            ${lane.items.length > 0
+              ? lane.items.map(l => renderVisualLoadCard(l, false)).join('')
+              : `<div class="text-center py-12 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">No loads in this column</div>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- VIEW 3: 2-COLUMN CHRONOLOGICAL QUOTES ---
+    function renderQuotes() {
+      const container = document.getElementById('quotesSwimlanes');
+      if (!container) return;
+      const filtered = getFilteredSortedLoads('Quote');
+      const nextDayQuotes = [];
+      const upcomingQuotes = [];
+
+      filtered.forEach(l => {
+        if (isNextDayOrImmediate(l)) nextDayQuotes.push(l);
+        else upcomingQuotes.push(l);
+      });
+
+      const nwdLabel = document.getElementById('nextWorkingDayShort').textContent;
+      const lanes = [
+        {
+          title: 'Next Day Quotes',
+          subtitle: `Today & Next Working Day (${nwdLabel})`,
+          accent: 'border-t-amber-500',
+          items: nextDayQuotes
+        },
+        {
+          title: 'Upcoming Quotes (Chronological)',
+          subtitle: '2+ days out · Sorted earliest to latest',
+          accent: 'border-t-slate-600',
+          items: upcomingQuotes
+        }
+      ];
+
+      container.innerHTML = lanes.map(lane => `
+        <div class="bg-slate-200/60 rounded-2xl p-3.5 border border-slate-200/80 border-t-4 ${lane.accent} min-h-[540px]">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">${lane.title}</h3>
+              <p class="text-[11px] text-slate-500">${lane.subtitle}</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 shadow-2xs">${lane.items.length}</span>
+          </div>
+          <div class="space-y-3">
+            ${lane.items.length > 0
+              ? lane.items.map(l => renderVisualLoadCard(l, true)).join('')
+              : `<div class="text-center py-12 text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">No quotes in this column</div>`}
           </div>
         </div>
       `).join('');
@@ -736,7 +833,6 @@ function doPost(e) {
       const dy = p2[0] - p1[0];
       let angleDeg = Math.round((-Math.atan2(dy, dx) * 180) / Math.PI);
 
-      // Keep the ferry upright when heading westbound (UK -> IRL)
       const isWestbound = dx < 0;
       if (isWestbound) angleDeg += 180;
       const badgeContent = isWestbound
@@ -811,7 +907,7 @@ function doPost(e) {
       mapLayerGroup.clearLayers();
       mapLayersByLoad = {};
 
-      const filtered = getFilteredSortedLoads();
+      const filtered = getFilteredSortedLoads('Available');
       const toPlot = focusedMapLoadId ? filtered.filter(l => String(l.id) === focusedMapLoadId) : filtered;
       const focusLabel = document.getElementById('mapFocusLabel');
       const bounds = [];
@@ -889,7 +985,7 @@ function doPost(e) {
       const listEl = document.getElementById('mapCardsList');
       if (!listEl) return;
       try {
-        const filtered = getFilteredSortedLoads();
+        const filtered = getFilteredSortedLoads('Available');
         listEl.innerHTML = filtered.length > 0
           ? filtered.map(l => {
               const reg = l.region || detectOriginRegion(l.origin);
@@ -915,7 +1011,7 @@ function doPost(e) {
                       ${isFocused ? 'Show All' : 'Zoom to Route'}
                     </button>
                   </div>
-                  ${renderVisualLoadCard(l)}
+                  ${renderVisualLoadCard(l, false)}
                 </div>
               `;
             }).join('')
@@ -929,67 +1025,6 @@ function doPost(e) {
     function openLoadEmail(id) {
       const load = loads.find(l => String(l.id) === String(id));
       if (load) window.open(buildGmailSearchUrl(load), '_blank');
-    }
-
-    // --- VIEW 3: QUOTES & RATE REQUESTS ---
-    function renderQuotes() {
-      const tbody = document.getElementById('loadsTableBody');
-      const filtered = getFilteredSortedLoads('Quote');
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">No pending quotes match your filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(l => {
-        const colDate = formatCleanDateDisplay(String(l.collectionDate || l.requestedDate || 'Open / TBC'));
-        const delDate = formatCleanDateDisplay(String(l.deliveryDate || '').trim());
-        const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
-        const cleanOrig = cleanLocationText(l.origin);
-        const cleanDest = cleanLocationText(l.destination);
-        const destStops = splitRouteStops(cleanDest);
-        const isMultiDest = destStops.length > 1;
-        const reg = l.region || detectOriginRegion(cleanOrig);
-        const isDup = isLoadDuplicateOnBoard(l);
-
-        return `
-          <tr onclick="openDetailsDrawer('${l.id}')" class="hover:bg-amber-50/40 transition cursor-pointer ${isDup ? 'bg-rose-50/30' : ''}">
-            <td class="px-4 py-3.5 align-top">
-              <div class="font-semibold text-slate-900 text-xs">Target: ${escapeHtml(colDate)}</div>
-              ${delDate ? `<div class="text-[11px] text-slate-500 mt-0.5">Del: ${escapeHtml(delDate)}</div>` : ''}
-              <div class="flex gap-1 mt-1 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">QUOTE</span>
-                ${isMultiDest ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">MULTI-DEST (${destStops.length})</span>` : ''}
-                ${isDup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">DUPLICATE</span>` : ''}
-                ${l.isHaz ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">HAZ</span>` : ''}
-                ${l.isLtdQty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">LQ</span>` : ''}
-              </div>
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="font-semibold text-slate-900 text-xs">${escapeHtml(l.customer)}</div>
-              <div class="text-[11px] text-slate-400">Quoted: ${escapeHtml(offerDt)}</div>
-              ${l.mailSubject ? `<div class="text-[11px] text-blue-700 truncate max-w-[240px] mt-0.5">${escapeHtml(l.mailSubject)}</div>` : ''}
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-medium text-slate-800">${escapeHtml(cleanOrig)}</span>
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${reg === 'IRL' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200'}">${reg}</span>
-              </div>
-            </td>
-            <td class="px-4 py-3.5 align-top">
-              <div class="space-y-0.5">${renderStopListHtml(cleanDest, 'delivery')}</div>
-            </td>
-            <td class="px-4 py-3.5 align-top text-right whitespace-nowrap" onclick="event.stopPropagation()">
-              <div class="inline-flex items-center gap-1.5">
-                <button onclick="openLoadEmail('${l.id}')" class="px-2.5 py-1 border border-slate-200 hover:bg-blue-50 text-slate-700 rounded-lg text-xs font-medium">Mail</button>
-                <button onclick="updateStatus('${l.id}', 'Available')" title="Move into Swimlanes & Split Map"
-                        class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">
-                  &rarr; Booked
-                </button>
-                <button onclick="deleteLoad('${l.id}')" class="px-1.5 py-1 text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
-              </div>
-            </td>
-          </tr>`;
-      }).join('');
     }
 
     // --- CLICK-TO-OPEN LOAD DETAILS & EMAIL RECALL DRAWER ---
@@ -1006,13 +1041,25 @@ function doPost(e) {
       document.getElementById('drawerStatusBadge').textContent = l.status;
       document.getElementById('drawerCustomerTitle').textContent = l.customer;
 
+      const addedBy = extractAddedBy(l.rawNotes);
+      const addedByBadge = document.getElementById('drawerAddedByBadge');
+      if (addedBy) {
+        addedByBadge.textContent = `Added by: ${addedBy}`;
+        addedByBadge.classList.remove('hidden');
+      } else {
+        addedByBadge.classList.add('hidden');
+      }
+
       const origStops = cleanLocationText(l.origin).split(/\s*\+\s*/).filter(Boolean);
       const destStops = cleanLocationText(l.destination).split(/\s*\+\s*/).filter(Boolean);
       const offerDt = formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true);
 
       document.getElementById('drawerBody').innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
-          <div class="text-xs text-slate-500">Received: <strong class="text-slate-800">${escapeHtml(offerDt)}</strong></div>
+          <div class="text-xs text-slate-500">
+            Received: <strong class="text-slate-800">${escapeHtml(offerDt)}</strong>
+            ${addedBy ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">By: ${escapeHtml(addedBy)}</span>` : ''}
+          </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="openLoadEmail('${l.id}')"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
@@ -1203,10 +1250,10 @@ function doPost(e) {
         region,
         mailSubject: notes ? `Manual — ${notes.slice(0, 50)}` : 'Manual Entry',
         mailMsgId: '',
-        rawNotes: notes
+        rawNotes: notes ? `AddedBy: Manual\n---\n${notes}` : 'AddedBy: Manual'
       };
 
-      if (targetStatus === 'Available' && isNextWorkingDayLoad(rec)) mapSelectedIds.add(String(rec.id));
+      if (targetStatus === 'Available' && isNextDayOrImmediate(rec)) mapSelectedIds.add(String(rec.id));
 
       loads.unshift(rec);
       lastBoardSnapshot = JSON.stringify(loads);
@@ -1268,7 +1315,7 @@ function doPost(e) {
 
     // --- Sync, Date & Utility Helpers ---
     function syncDefaultMapSelections() {
-      loads.forEach(l => { if (l.status === 'Available' && isNextWorkingDayLoad(l)) mapSelectedIds.add(String(l.id)); });
+      loads.forEach(l => { if (l.status === 'Available' && isNextDayOrImmediate(l)) mapSelectedIds.add(String(l.id)); });
     }
     function toggleMapSelection(id, checked) {
       if (checked) mapSelectedIds.add(String(id)); else mapSelectedIds.delete(String(id));
@@ -1309,7 +1356,7 @@ function doPost(e) {
       if (idx === -1) return;
       loads[idx].status = newStatus;
       if (newStatus !== 'Available') mapSelectedIds.delete(String(id));
-      else if (isNextWorkingDayLoad(loads[idx])) mapSelectedIds.add(String(id));
+      else if (isNextDayOrImmediate(loads[idx])) mapSelectedIds.add(String(id));
       lastBoardSnapshot = JSON.stringify(loads);
       saveLocal(); renderActiveView(); showToast(`Marked as ${newStatus}`);
       if (webhookUrl) {
@@ -1384,7 +1431,6 @@ function doPost(e) {
       return str;
     }
 
-    function isFlexibleDateWindow(dateStr) { return /this\s+week|next\s+week|thu\s*\/\s*fri|thurs|or\s+(?:mon|tue|wed|thu|fri)|early\s+next|open|tbc|asap|flex/i.test(String(dateStr || '')); }
     function getNextWorkingDay(refDate = new Date()) {
       const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()), day = d.getDay();
       d.setDate(d.getDate() + (day === 5 ? 3 : day === 6 ? 2 : 1));
@@ -1393,12 +1439,6 @@ function doPost(e) {
     function updateNextWorkingDayHeader() {
       document.getElementById('nextWorkingDayShort').textContent = getNextWorkingDay().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     }
-    function isNextWorkingDayLoad(load) {
-      const ms = parseFreightDateMs(load.collectionDate || load.requestedDate || '', load.offerDate || load.emailTimestamp);
-      if (ms === null) return false;
-      const loadDate = new Date(ms), nwd = getNextWorkingDay();
-      return loadDate.getFullYear() === nwd.getFullYear() && loadDate.getMonth() === nwd.getMonth() && loadDate.getDate() === nwd.getDate();
-    }
 
     function detectOriginRegion(originStr) {
       const text = (cleanLocationText(originStr).split(/\s*\+\s*/)[0] || '').toUpperCase();
@@ -1406,7 +1446,7 @@ function doPost(e) {
       if (/\bBT\d{1,2}(?:\s*\d[A-Z]{2})?\b/.test(text)) return 'IRL';
       if (/\b(?:[A-Z]{2}\d{1,2}[A-Z]?|[B-EG-HJ-MO-SUZ]\d{1,2}[A-Z]?)\s*(?:\d[A-Z]{2})?\b/.test(text)) return 'UK';
       if (/\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b/.test(text)) return 'UK';
-      const irlKeywords = ['DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW', 'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY', 'CARLOW', 'TIPPERARY', 'CLARE', 'KERRY', 'MAYO', 'SLIGO', 'LEITRIM', 'ROSCOMMON', 'LONGFORD', 'CAVAN', 'MONAGHAN', 'DONEGAL', 'RATHCOOLE', 'DUNDALK', 'DROGHEDA', 'NAAS', 'ATHLONE', 'IRELAND', 'ROI', 'BELFAST', 'NEWRY', 'DERRY', 'LARNE', 'WARRENPOINT', 'LUSK', 'SWORDS', 'DONABATE', 'KILKELLY'];
+      const irlKeywords = ['DUBLIN', 'CORK', 'GALWAY', 'LIMERICK', 'WATERFORD', 'WEXFORD', 'WICKLOW', 'KILDARE', 'MEATH', 'LOUTH', 'WESTMEATH', 'OFFALY', 'LAOIS', 'KILKENNY', 'CARLOW', 'TIPPERARY', 'CLARE', 'KERRY', 'MAYO', 'SLIGO', 'LEITRIM', 'ROSCOMMON', 'LONGFORD', 'CAVAN', 'MONAGHAN', 'DONEGAL', 'RATHCOOLE', 'DUNDALK', 'DROGHEDA', 'NAAS', 'ATHLONE', 'IRELAND', 'ROI', 'BELFAST', 'NEWRY', 'DERRY', 'LARNE', 'WARRENPOINT', 'LUSK', 'SWORDS', 'DONABATE', 'KILKELLY', 'MOUNTRATH', 'BALLINROBE'];
       if (irlKeywords.some(k => text.includes(k))) return 'IRL';
       if (/\b[ACDEFHKNPRTVWXY]\d{2}\s*[0-9ACDEFHKNPRTVWXY]{4}\b/.test(text) || /\b[ACDFHKNPRTVXY]\d{2}\b/.test(text)) return 'IRL';
       return 'UK';
@@ -1416,22 +1456,32 @@ function doPost(e) {
       return String(loc || '').replace(/^[:.\-\s]+/, '').replace(/^(?:ex|from|collect(?:ing|ion)?\s+(?:from|in|at)|loading\s+(?:from|in|at)|deliver(?:ed|y|ing)?\s+(?:to|in|at)|tipping\s+(?:in|at)|to)\s*[.:]?\s*/i, '').replace(/\.+$/, '').replace(/\s+/g, ' ').trim();
     }
 
-    function toggleSort(field) {
-      if (currentSort.field === field) currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
-      else { currentSort.field = field; currentSort.dir = field === 'offerDate' ? 'desc' : 'asc'; }
-      renderActiveView();
-    }
-    function handleSortSelect(val) { const [field, dir] = val.split(':'); currentSort = { field, dir }; renderActiveView(); }
-
     function parseFreightDateMs(dateStr, fallbackTimestampStr) {
-      if (!dateStr || /open|tbc|asap|yearly|202\d\s+rate|this\s+week|next\s+week|or|flex/i.test(dateStr)) return null;
+      if (!dateStr || /open|tbc|yearly|this\s+week|next\s+week|flex/i.test(dateStr)) return null;
       const str = String(dateStr).trim();
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+      if (/\btoday\b/i.test(str)) return todayStart;
+      if (/\btomorrow\b/i.test(str)) return todayStart + 86400000;
+
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)).getTime();
+
       const parenClean = str.replace(/\([^)]*\)/g, '').trim();
-      let refYear = new Date().getFullYear(), refMonth = new Date().getMonth();
-      if (fallbackTimestampStr) { const refD = new Date(fallbackTimestampStr); if (!isNaN(refD.getTime())) { refYear = refD.getFullYear(); refMonth = refD.getMonth(); } }
-      const months = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
+      let refYear = now.getFullYear(), refMonth = now.getMonth();
+      if (fallbackTimestampStr) {
+        const refD = new Date(fallbackTimestampStr);
+        if (!isNaN(refD.getTime())) { refYear = refD.getFullYear(); refMonth = refD.getMonth(); }
+      }
+
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+        may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+        sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+      };
+
+      // e.g. "18 Dec", "18th December 2026"
       const wordMatch = parenClean.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?/i);
       if (wordMatch) {
         const day = parseInt(wordMatch[1], 10), month = months[wordMatch[2].toLowerCase()];
@@ -1439,34 +1489,47 @@ function doPost(e) {
         if (!wordMatch[3] && refMonth >= 10 && month <= 1) year += 1;
         return new Date(year, month, day).getTime();
       }
+
+      // e.g. "January 2027"
+      const monthYearMatch = parenClean.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/i);
+      if (monthYearMatch) {
+        const month = months[monthYearMatch[1].toLowerCase()];
+        const year = parseInt(monthYearMatch[2], 10);
+        return new Date(year, month, 1).getTime();
+      }
+
+      // e.g. "18/12" or "18/12/2026"
       const slashMatch = parenClean.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
       if (slashMatch) {
         const day = parseInt(slashMatch[1], 10), month = parseInt(slashMatch[2], 10) - 1;
         let year = slashMatch[3] ? parseInt(slashMatch[3], 10) : refYear;
         if (year < 100) year += 2000;
+        if (!slashMatch[3] && refMonth >= 10 && month <= 1) year += 1;
         return new Date(year, month, day).getTime();
       }
       return null;
     }
 
-    function compareLoads(a, b) {
-      const { field, dir } = currentSort, mult = dir === 'asc' ? 1 : -1;
-      if (field === 'collectionDate') {
-        const colA = a.collectionDate || a.requestedDate || '', colB = b.collectionDate || b.requestedDate || '';
-        const msA = parseFreightDateMs(colA, a.offerDate), msB = parseFreightDateMs(colB, b.offerDate);
-        if (msA === null && msB === null) return String(colA).localeCompare(String(colB)) * mult;
-        if (msA === null) return 1; if (msB === null) return -1;
-        return msA !== msB ? (msA - msB) * mult : String(a.customer).localeCompare(String(b.customer));
-      }
-      if (field === 'offerDate') return ((new Date(a.offerDate || a.emailTimestamp).getTime() || 0) - (new Date(b.offerDate || b.emailTimestamp).getTime() || 0)) * mult;
-      return cleanLocationText(a[field] || '').toLowerCase().localeCompare(cleanLocationText(b[field] || '').toLowerCase(), undefined, { numeric: true, sensitivity: 'base' }) * mult;
-    }
-
     function exportCSV() {
       if (loads.length === 0) { showToast('No loads to export.'); return; }
-      const sorted = [...loads].sort(compareLoads);
-      const headers = ['Offer Date', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region', 'Mail Subject', 'Message ID', 'Notes'];
-      const rows = sorted.map(l => [formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true), l.customer, cleanLocationText(l.origin), cleanLocationText(l.destination), formatCleanDateDisplay(l.collectionDate || l.requestedDate || ''), formatCleanDateDisplay(l.deliveryDate || ''), l.isHaz ? 'YES' : 'NO', l.isLtdQty ? 'YES' : 'NO', l.status, l.region || detectOriginRegion(l.origin), l.mailSubject || '', l.mailMsgId || '', (l.rawNotes || '').replace(/\r?\n/g, ' ')].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const sorted = [...loads].sort(compareChronological);
+      const headers = ['Offer Date', 'Added By', 'Customer', 'Loading From', 'Delivery To', 'Collection Date', 'Delivery Date', 'HAZ', 'Ltd Qty', 'Status', 'Region', 'Mail Subject', 'Message ID', 'Notes'];
+      const rows = sorted.map(l => [
+        formatCleanDateDisplay(l.offerDate || l.emailTimestamp || '', true),
+        extractAddedBy(l.rawNotes),
+        l.customer,
+        cleanLocationText(l.origin),
+        cleanLocationText(l.destination),
+        formatCleanDateDisplay(l.collectionDate || l.requestedDate || ''),
+        formatCleanDateDisplay(l.deliveryDate || ''),
+        l.isHaz ? 'YES' : 'NO',
+        l.isLtdQty ? 'YES' : 'NO',
+        l.status,
+        l.region || detectOriginRegion(l.origin),
+        l.mailSubject || '',
+        l.mailMsgId || '',
+        (l.rawNotes || '').replace(/\r?\n/g, ' ')
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
       const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Backup_Customer_Loads_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
