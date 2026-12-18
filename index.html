@@ -1422,6 +1422,10 @@ function doPost(e) {
       if (/^(\d{4})-(\d{2})-(\d{2})/.test(str)) {
         const d = new Date(str);
         if (!isNaN(d.getTime())) {
+          // If Sheets auto-stamped Jan/Feb with the current year while we're in Nov/Dec, roll to next year
+          if (!includeTime && (Date.now() - d.getTime()) > 60 * 86400000) {
+            d.setFullYear(d.getFullYear() + 1);
+          }
           const pad = n => String(n).padStart(2, '0'), shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
           const dd = pad(d.getDate()), mm = pad(d.getMonth() + 1), yyyy = d.getFullYear(), hh = pad(d.getHours()), min = pad(d.getMinutes());
           if (includeTime) return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
@@ -1466,7 +1470,11 @@ function doPost(e) {
       if (/\btomorrow\b/i.test(str)) return todayStart + 86400000;
 
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (isoMatch) return new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10)).getTime();
+      if (isoMatch) {
+        const d = new Date(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10) - 1, parseInt(isoMatch[3], 10));
+        if ((todayStart - d.getTime()) > 60 * 86400000) d.setFullYear(d.getFullYear() + 1);
+        return d.getTime();
+      }
 
       const parenClean = str.replace(/\([^)]*\)/g, '').trim();
       let refYear = now.getFullYear(), refMonth = now.getMonth();
@@ -1481,7 +1489,6 @@ function doPost(e) {
         sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
       };
 
-      // e.g. "18 Dec", "18th December 2026"
       const wordMatch = parenClean.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?/i);
       if (wordMatch) {
         const day = parseInt(wordMatch[1], 10), month = months[wordMatch[2].toLowerCase()];
@@ -1490,7 +1497,6 @@ function doPost(e) {
         return new Date(year, month, day).getTime();
       }
 
-      // e.g. "January 2027"
       const monthYearMatch = parenClean.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{4})\b/i);
       if (monthYearMatch) {
         const month = months[monthYearMatch[1].toLowerCase()];
@@ -1498,14 +1504,15 @@ function doPost(e) {
         return new Date(year, month, 1).getTime();
       }
 
-      // e.g. "18/12" or "18/12/2026"
       const slashMatch = parenClean.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
       if (slashMatch) {
         const day = parseInt(slashMatch[1], 10), month = parseInt(slashMatch[2], 10) - 1;
         let year = slashMatch[3] ? parseInt(slashMatch[3], 10) : refYear;
         if (year < 100) year += 2000;
         if (!slashMatch[3] && refMonth >= 10 && month <= 1) year += 1;
-        return new Date(year, month, day).getTime();
+        const d = new Date(year, month, day);
+        if ((todayStart - d.getTime()) > 60 * 86400000) d.setFullYear(d.getFullYear() + 1);
+        return d.getTime();
       }
       return null;
     }
